@@ -36,6 +36,7 @@ Next.js kök sayfası onu iframe ile sarar ve `/api/*` bulut uçlarını sağlar
 | `POST /api/scores` | Bu hafta kazanılan yıldızlara göre sıralama |
 | `POST /api/clan` | `action`: `list`, `create`, `join`, `leave`, `chat`, `info` |
 | `POST /api/logout` | Oturumu kapatır |
+| `POST /api/delete` | Hesabı ve oyuncuya ait her şeyi siler |
 
 Oyun içi **Ayarlar → Sunucu Adresi** alanına kendi adresini girerek bulut modu etkinleşir;
 boşsa çevrimdışı yerel demo çalışır.

@@ -1703,6 +1703,7 @@ body.reduce-motion .mnode.celebrate .dot,body.reduce-motion .mnode.celebrate .do
     <div class="set-row"><div class="ic" id="icDemo"></div><div class="lb"><span data-i="demo">Demo Modu</span><small data-i="demoSub">Oyun kendi kendine oynar</small></div><label class="sw"><input type="checkbox" id="swDemo"><i></i></label></div>
     <div class="set-row"><div class="ic" id="icTheme"></div><div class="lb"><span data-i="theme">Tema</span><small data-i="themeSub">Meyve görünümünü değiştir</small></div><select id="themeSel" class="langSel"></select></div>
     <div class="set-row"><div class="ic" id="icReset"></div><div class="lb" data-i="reset">İlerlemeyi Sıfırla</div><button class="btn b-red" id="btnReset" style="font-size:13px;padding:9px 14px" data-i="reset">Sıfırla</button></div>
+    <div class="set-row" id="rowDelAcc"><div class="ic">🗑️</div><button class="btn b-red" id="btnDelAcc" style="font-size:13px;padding:9px 14px;margin-left:auto" data-i="delAcc">Hesabımı Sil</button></div>
   </div>
   <div class="set-group">
     <button class="btn b-green" id="btnHome" style="width:100%;font-size:15px;padding:12px"><span style="font-size:18px">🏠</span> <span data-i="backMenu">Ana Menüye Dön</span></button>
@@ -1717,6 +1718,16 @@ body.reduce-motion .mnode.celebrate .dot,body.reduce-motion .mnode.celebrate .do
   <div class="btns">
     <button class="btn b-red big" id="btnConfirmYes" style="font-size:17px" data-i="reset">Evet, Sıfırla</button>
     <button class="btn b-brown" id="btnConfirmNo" data-i="close">İptal</button>
+  </div>
+</div></div>
+
+<div class="overlay" id="ov-delacc"><div class="panel confirm-panel">
+  <div class="confirm-ic">⚠️</div>
+  <h2 data-i="delAcc">Hesabımı Sil</h2>
+  <div class="sub" data-i="delConfirm">Hesabın, ilerlemen ve klan mesajların kalıcı olarak silinecek. Bu işlem geri alınamaz.</div>
+  <div class="btns">
+    <button class="btn b-red big" id="btnDelYes" style="font-size:17px" data-i="delAcc">Hesabımı Sil</button>
+    <button class="btn b-brown" id="btnDelNo" data-i="cancel">Vazgeç</button>
   </div>
 </div></div>
 
@@ -1977,6 +1988,17 @@ const WINX_I18N={
   ru:{winDone:'Пройдено!'}};
 Object.keys(I).forEach(l=>{
   Object.assign(I[l],WINX_I18N[l]||WINX_I18N.en);});
+const DELACC_I18N={
+  tr:{delAcc:'Hesabımı Sil',delConfirm:'Hesabın, ilerlemen ve klan mesajların kalıcı olarak silinecek. Bu işlem geri alınamaz.',cancel:'Vazgeç'},
+  en:{delAcc:'Delete My Account',delConfirm:'Your account, progress and clan messages will be permanently deleted. This cannot be undone.',cancel:'Cancel'},
+  de:{delAcc:'Konto löschen',delConfirm:'Dein Konto, dein Fortschritt und deine Clan-Nachrichten werden dauerhaft gelöscht. Das kann nicht rückgängig gemacht werden.',cancel:'Abbrechen'},
+  es:{delAcc:'Eliminar mi cuenta',delConfirm:'Tu cuenta, tu progreso y tus mensajes del clan se eliminarán para siempre. No se puede deshacer.',cancel:'Cancelar'},
+  fr:{delAcc:'Supprimer mon compte',delConfirm:'Ton compte, ta progression et tes messages de clan seront définitivement supprimés. Cette action est irréversible.',cancel:'Annuler'},
+  it:{delAcc:'Elimina il mio account',delConfirm:'Il tuo account, i progressi e i messaggi del clan saranno eliminati per sempre. Non si può annullare.',cancel:'Annulla'},
+  pt:{delAcc:'Excluir minha conta',delConfirm:'Sua conta, seu progresso e suas mensagens do clã serão excluídos para sempre. Isso não pode ser desfeito.',cancel:'Cancelar'},
+  ru:{delAcc:'Удалить аккаунт',delConfirm:'Аккаунт, прогресс и сообщения клана будут удалены навсегда. Это нельзя отменить.',cancel:'Отмена'}};
+Object.keys(I).forEach(l=>{
+  Object.assign(I[l],DELACC_I18N[l]||DELACC_I18N.en);});
 
 function applyI18n(){
   document.documentElement.lang=Save.data.settings.lang;
@@ -6404,6 +6426,7 @@ async function enterGame(res){
 let settingsFrom=null;
 function openSettings(from){
   settingsFrom=from;
+  $('#rowDelAcc').style.display=Save.data.user?'':'none';
   const s=Save.data.settings,u=Save.data.user;
   if(u){
     $('#setUser').style.display='block';
@@ -6693,6 +6716,21 @@ function wireUI(){
     $('#ov-set').classList.remove('show');
     toast(t('backMenu'));
     showScreen(Save.data.user?'scr-menu':'scr-auth');});
+  $('#btnDelAcc').addEventListener('click',()=>{
+    Sfx.click();
+    $('#ov-set').classList.remove('show');
+    setTimeout(()=>$('#ov-delacc').classList.add('show'),250);});
+  $('#btnDelNo').addEventListener('click',()=>{
+    Sfx.click();$('#ov-delacc').classList.remove('show');
+    setTimeout(()=>$('#ov-set').classList.add('show'),250);});
+  $('#btnDelYes').addEventListener('click',async e=>{
+    const btn=e.currentTarget;btn.disabled=true;
+    const r=await Api.req('delete',{token:Save.data.session});
+    btn.disabled=false;
+    if(!r.ok&&r.error!=='auth'){Sfx.bad();toast(t('srvFail'));return;}
+    lsSet('meyve_v2',JSON.stringify({settings:Save.data.settings}));
+    Save.write=()=>{}; // yeniden yüklenene kadar eski kayıt geri yazılmasın
+    location.reload();});
   let resetArmed=false;
   $('#btnReset').addEventListener('click',()=>{
     Sfx.click();

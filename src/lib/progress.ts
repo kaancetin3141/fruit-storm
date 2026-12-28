@@ -24,9 +24,12 @@ const record = (v: unknown, max: number, extraKey?: string) => {
 /** İstemciden gelen kaydı bilinen alanlara ve makul sınırlara indirger. */
 export function cleanProgress(raw: unknown): Progress {
   const p = (raw && typeof raw === "object" ? raw : {}) as Partial<Progress>;
+  const unlocked = int(p.unlocked, 1, MAX_LEVEL + 1);
+  const stars = record(p.stars, 3);
+  for (const k of Object.keys(stars)) if (Number(k) > unlocked) delete stars[k];
   return {
-    unlocked: int(p.unlocked, 1, MAX_LEVEL + 1),
-    stars: record(p.stars, 3),
+    unlocked,
+    stars,
     best: record(p.best, 1e9, "timeatk"),
     gold: int(p.gold, 0, 1e9),
   };
@@ -49,6 +52,16 @@ export function mergeProgress(stored: Progress, next: Progress): Progress {
 }
 
 export const starSum = (stars: Record<string, number>) => Object.values(stars).reduce((a, b) => a + b, 0);
+
+const LEVEL_MS = 30_000; // bir bölüm en az bu kadar sürer
+const GAIN_WINDOW_MS = 3 * 36e5;
+
+/**
+ * Haftalık sıralamaya yazılabilecek yıldız: son kazançtan beri geçen sürede oynanabilecek bölüm kadar.
+ * shortcut: uydurma kaydı yavaşlatır ama tamamen önlemez; kesin çözüm bölüm sonucunu sunucuda doğrulamak.
+ */
+export const creditableStars = (gain: number, elapsedMs: number) =>
+  Math.max(0, Math.min(gain, 3 + 3 * Math.floor(Math.min(Math.max(0, elapsedMs), GAIN_WINDOW_MS) / LEVEL_MS)));
 
 /** Hafta numarası; Pazartesi 00:00 UTC'de değişir (1970-01-05 Pazartesi). game.html weekSeed ile aynı. */
 export const weekOf = (ts: number) => Math.floor((ts - 4 * 864e5) / WEEK_MS);
