@@ -17,6 +17,7 @@ model Player {
   totalStars Int       @default(0)
   weekKey    Int       @default(0)
   weekStars  Int       @default(0)
+  gainAt     DateTime  @default(now())
   clanId     String?
   clan       Clan?     @relation(fields: [clanId], references: [id])
   sessions   Session[]

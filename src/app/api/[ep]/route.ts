@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
+import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
-import { cleanProgress, mergeProgress, starSum, weekOf, type Progress } from "@/lib/progress";
+import { cleanProgress, creditableStars, mergeProgress, starSum, weekOf, type Progress } from "@/lib/progress";
 import { checkRateLimit, clientIp } from "@/lib/rate-limit";
 
 /* Fruit Storm! — bulut backend (cloud save + liderlik + klan)
@@ -35,6 +36,19 @@ const AVATARS = 6;
 const avatarOf = (v: unknown) => Math.min(AVATARS - 1, Math.max(0, Math.floor(Number(v)) || 0));
 // Adlar başka oyuncuların ekranında gösterilir: HTML'e karışabilecek karakterleri at.
 const cleanName = (v: unknown) => String(v || "").replace(/[<>&"'`]/g, "").trim().slice(0, 18);
+
+/** Oyuncuyu klanından çıkarır; klan boş kalırsa silinir, kurucu ayrılırsa klan başka üyeye geçer. */
+async function leaveClan(tx: Prisma.TransactionClient, playerId: string, clanId: string) {
+  await tx.player.update({ where: { id: playerId }, data: { clanId: null } });
+  const clan = await tx.clan.findUnique({ where: { id: clanId }, include: { players: { take: 1 } } });
+  if (!clan) return;
+  if (clan.players.length === 0) {
+    await tx.clanChat.deleteMany({ where: { clanId } });
+    await tx.clan.delete({ where: { id: clanId } });
+  } else if (clan.ownerId === playerId) {
+    await tx.clan.update({ where: { id: clanId }, data: { ownerId: clan.players[0].id } });
+  }
+}
 
 async function playerFromToken(token: unknown) {
   if (typeof token !== "string" || !token) return null;
@@ -176,14 +190,17 @@ export async function POST(
       const total = starSum(pr.stars);
       const before = stored ? starSum(stored.stars) : 0;
       // İlk kayıt cihazdaki eski yıldızları da getirir; onlar bu haftanın kazancı değil.
-      const gain = Math.max(0, before === 0 ? Math.min(3, total) : total - before);
-      const week = weekOf(Date.now());
+      const now = Date.now();
+      const gain = creditableStars(before === 0 ? Math.min(3, total) : total - before, now - p.gainAt.getTime());
+      const week = weekOf(now);
       await db.player.update({
-        where: { id: p.id },
+        // gainAt koşulu: aynı anda gelen iki kayıt aynı süreyi iki kez kullanamaz
+        where: { id: p.id, gainAt: p.gainAt },
         data: {
           progress: JSON.stringify(pr),
           totalStars: total,
           weekKey: week,
+          ...(gain > 0 && { gainAt: new Date(now) }),
           weekStars: p.weekKey === week ? { increment: gain } : gain,
         },
       });
@@ -235,6 +252,19 @@ export async function POST(
     /* ---------- ÇIKIŞ ---------- */
     if (ep === "logout") {
       if (typeof b.token === "string" && b.token) await db.session.deleteMany({ where: { token: b.token } });
+      return NextResponse.json({ ok: true });
+    }
+
+    /* ---------- HESABI SİL ---------- */
+    if (ep === "delete") {
+      const p = await playerFromToken(b.token);
+      if (!p) return NextResponse.json({ ok: false, error: "auth" });
+      await db.$transaction(async (tx) => {
+        await tx.clanChat.deleteMany({ where: { playerId: p.id } });
+        if (p.clanId) await leaveClan(tx, p.id, p.clanId);
+        await tx.session.deleteMany({ where: { playerId: p.id } });
+        await tx.player.delete({ where: { id: p.id } });
+      });
       return NextResponse.json({ ok: true });
     }
 
@@ -299,26 +329,8 @@ export async function POST(
 
       if (action === "leave") {
         if (!p.clanId) return NextResponse.json({ ok: true });
-        const clan = await db.clan.findUnique({
-          where: { id: p.clanId },
-          include: { players: true },
-        });
-        await db.player.update({
-          where: { id: p.id },
-          data: { clanId: null },
-        });
-        if (clan) {
-          const rest = clan.players.filter((m) => m.id !== p.id);
-          if (rest.length === 0) {
-            await db.clanChat.deleteMany({ where: { clanId: clan.id } });
-            await db.clan.delete({ where: { id: clan.id } });
-          } else if (clan.ownerId === p.id) {
-            await db.clan.update({
-              where: { id: clan.id },
-              data: { ownerId: rest[0].id },
-            });
-          }
-        }
+        const clanId = p.clanId;
+        await db.$transaction((tx) => leaveClan(tx, p.id, clanId));
         return NextResponse.json({ ok: true });
       }
 
