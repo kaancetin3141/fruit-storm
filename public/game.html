@@ -1355,6 +1355,41 @@ body.reduce-motion #comboFx{display:none}
   border:3px solid rgba(255,210,61,.92);pointer-events:none;animation:celebRing 1.15s ease-out 2}
 @keyframes celebRing{0%{opacity:0;transform:scale(.55)}35%{opacity:1}100%{opacity:0;transform:scale(1.5)}}
 body.reduce-motion .mnode.celebrate .dot,body.reduce-motion .mnode.celebrate .dot::after{animation:none}
+/* ═══ Galibiyet serisi + Ödül Yolu ═══ */
+#btnPath{position:relative;display:flex;align-items:center;gap:10px;width:100%;max-width:330px;height:46px;padding:0 14px;color:#FFE9FB;
+  background:linear-gradient(165deg,rgba(30,14,52,.74),rgba(15,6,30,.8));border:1px solid rgba(255,255,255,.18);border-radius:12px;
+  box-shadow:0 4px 12px rgba(8,2,20,.45),inset 0 1px 0 rgba(255,255,255,.12);font:inherit;cursor:pointer}
+#btnPath:active{transform:scale(.97)}
+#btnPath.hasdot::after{content:'';position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:#FF3B6B;border:2px solid #fff}
+#btnPath .pt-ic svg{display:block;width:26px;height:26px}
+#btnPath .pt-mid{flex:1;min-width:0;text-align:left}
+#btnPath .pt-mid b{display:block;font-size:12px;letter-spacing:.6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#btnPath .pt-bar,.path-bar{display:block;height:6px;margin-top:4px;border-radius:6px;background:rgba(255,255,255,.2);overflow:hidden}
+#btnPath .pt-bar i,.path-bar i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#FFD766,#FF9AD1);transition:width .4s}
+#btnPath .pt-n{font-size:12px;font-weight:700}
+.path-info{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:600;color:var(--ink);margin-top:6px}
+.path-bar{height:10px;background:rgba(122,36,86,.16);margin:6px 0 12px}
+.path-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.path-step{position:relative;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px 5px;
+  border-radius:14px;border:2px solid rgba(122,36,86,.14);background:rgba(255,255,255,.6);color:var(--ink);font:inherit;font-weight:700}
+.path-step .ps-ic{font-size:20px;line-height:1.1}
+.path-step .ps-amt{font-size:12px}
+.path-step small{position:absolute;top:3px;left:6px;font-size:10px;opacity:.65}
+.path-step.ready{background:linear-gradient(135deg,#FFF6DE,#FFE08A);border-color:#F2B23A;cursor:pointer;animation:pathReady 1.3s ease-in-out infinite}
+.path-step.done{background:linear-gradient(135deg,#E0F7EF,#B8E8D8);border-color:#4CC9A8}
+.path-step.done::after{content:'✓';position:absolute;top:2px;right:6px;color:#1E8A6E;font-size:12px}
+@keyframes pathReady{50%{transform:scale(1.045)}}
+body.reduce-motion .path-step.ready{animation:none}
+.ws-line{text-align:center;font-size:14px;font-weight:700;color:var(--ink);margin:4px 0 8px}
+.ws-line:empty{display:none}
+.ws-line.warn{color:var(--red-d)}
+.pre-streak{margin:0 auto 12px;padding:9px 12px;border-radius:16px;background:rgba(255,255,255,.6);border:1px solid rgba(122,36,86,.16);max-width:290px}
+.pre-streak b{display:block;font-size:14px;color:var(--ink)}
+.pre-streak span{font-size:12px;color:var(--ink);opacity:.8}
+.ws-slots{display:flex;justify-content:center;gap:10px;margin-top:7px}
+.ws-slots i{width:42px;height:42px;padding:6px;border-radius:12px;background:rgba(122,36,86,.1);opacity:.4;filter:grayscale(1)}
+.ws-slots i.on{opacity:1;filter:none;background:linear-gradient(135deg,#FFF6DE,#FFE08A);box-shadow:0 0 0 2px #F2B23A}
+.ws-slots svg{display:block;width:100%;height:100%}
 </style>
 </head>
 <body class="boot-wait">
@@ -1419,6 +1454,8 @@ body.reduce-motion .mnode.celebrate .dot,body.reduce-motion .mnode.celebrate .do
     <button class="btn b-green big pulse" id="btnPlay" data-i="play">OYNA</button>
   </div>
   <button class="btn b-tatk" id="btnTatk" data-i="timeAtk">⚡ ZAMAN SALDIRISI</button>
+  <button id="btnPath"><span class="pt-ic"><svg viewBox="0 0 24 24" fill="none"><path d="M4 20c6 0 3-6 8-6s2-7 8-7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="3 3.4"/><circle cx="4" cy="20" r="2.4" fill="#FF9AD1"/><path d="M18 2v7M18 2.4l5 1.8-5 2" stroke="#FFD766" stroke-width="1.8" fill="#FFD766" stroke-linejoin="round"/></svg></span>
+    <span class="pt-mid"><b data-i="path">Ödül Yolu</b><span class="pt-bar"><i id="pathMenuFill"></i></span></span><span class="pt-n" id="pathMenuNum">0/20</span></button>
   <div id="menuQuickActions">
     <button class="qa-btn" id="btnDaily"><span class="qa-ic">🎁</span><span class="qa-lb" data-i="qDaily">Bonus</span></button>
     <button class="qa-btn" id="btnWheel"><span class="qa-ic">🎡</span><span class="qa-lb" data-i="qWheel">Çark</span></button>
@@ -1516,6 +1553,7 @@ body.reduce-motion .mnode.celebrate .dot,body.reduce-motion .mnode.celebrate .do
   <div id="winScore">0</div>
   <div id="newRec" data-i="newRec">YENİ REKOR!</div>
   <div id="bestRow"><span data-i="best">Rekor</span>: <b id="bestVal">0</b></div>
+  <div id="winExtra" class="ws-line"></div>
   <div class="btns">
     <button class="btn b-green big" id="btnNext" style="font-size:19px" data-i="next">SONRAKİ</button>
     <div class="row"><button class="btn b-orange" id="btnRetryW" data-i="retry">Tekrar</button>
@@ -1530,6 +1568,7 @@ body.reduce-motion .mnode.celebrate .dot,body.reduce-motion .mnode.celebrate .do
   <div class="sub" data-i="loseSub">Devam etmek ister misin?</div>
   <div id="loseScore" style="text-align:center;font-size:28px;font-weight:700;color:var(--red-d);margin-bottom:8px">0</div>
   <div id="loseChips" class="chips" style="margin-bottom:8px"></div>
+  <div id="loseStreak" class="ws-line warn" style="display:none"></div>
   <div id="loseLives" style="display:flex;justify-content:center;gap:5px;margin-bottom:12px"></div>
   <div class="btns">
     <button class="btn b-green big" id="btnContinue" style="font-size:18px">💛 <span id="contLbl">DEVAM · 250</span></button>
@@ -1556,6 +1595,7 @@ body.reduce-motion .mnode.celebrate .dot,body.reduce-motion .mnode.celebrate .do
   <h2 data-i="paused">DURAKLADI</h2>
   <div class="sub" id="pauseLvl"></div>
   <div id="pauseStats" class="pause-stats"></div>
+  <div id="pauseStreak" class="ws-line warn" style="display:none"></div>
   <div class="btns">
     <button class="btn b-green big" id="btnResume" style="font-size:19px" data-i="resume">DEVAM</button>
     <div class="row"><button class="btn b-orange" id="btnRestart" data-i="restart">Yeniden</button>
@@ -1571,6 +1611,7 @@ body.reduce-motion .mnode.celebrate .dot,body.reduce-motion .mnode.celebrate .do
   <div class="pre-sub" id="preReady">Hazır mısın?</div>
   <div id="preDiff" class="dTag" style="display:none">ZOR BÖLÜM!</div>
   <div id="preGoals" class="pre-goals"></div>
+  <div id="preStreak" class="pre-streak" style="display:none"></div>
   <div class="pre-best" id="preBest" style="display:none"><span>🏆</span><span id="preBestVal"></span></div>
   <div class="pre-meta"><span id="preMetaIc">🔁</span><span id="preMetaTxt">30 HAMLE</span></div>
   <div class="btns"><button class="btn b-green big pulse" id="btnBegin">BAŞLA!</button></div>
@@ -1609,6 +1650,15 @@ body.reduce-motion .mnode.celebrate .dot,body.reduce-motion .mnode.celebrate .do
   <h2 data-i="quests">Görevler</h2><div class="sub" data-i="questSub">Her gün 3 yeni görev</div>
   <div id="questGold"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="9" opacity=".25"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 7.5v9M9.5 9.8c0-1.1 1.1-1.8 2.5-1.8s2.5.7 2.5 1.8c0 2.6-5 1.8-5 4.4 0 1.1 1.1 1.8 2.5 1.8s2.5-.7 2.5-1.8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span id="questGoldNum">0</span></div>
   <div id="questList"></div>
+</div></div>
+
+<div class="overlay" id="ov-path"><div class="panel">
+  <button class="panel-x" data-close="ov-path"><svg viewBox="0 0 24 24" fill="none"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></button>
+  <h2 data-i="path">Ödül Yolu</h2><div class="sub" data-i="pathSub">Bölüm kazan, yıldızlarınla yolda ilerle!</div>
+  <div class="path-info"><span id="pathNext"></span><span id="pathLeft"></span></div>
+  <div class="path-bar"><i id="pathFill"></i></div>
+  <div id="pathGrid" class="path-grid"></div>
+  <button class="btn b-green big" id="btnPathAll" style="width:100%;font-size:17px;margin-top:10px" data-i="pathAll">HEPSİNİ AL</button>
 </div></div>
 
 <div class="overlay" id="ov-achievements"><div class="panel">
@@ -1939,7 +1989,19 @@ Object.keys(I).forEach(l=>{
   Object.assign(I[l],ACH_I18N[l]||ACH_I18N.en);
   Object.assign(I[l],CLANCTA_I18N[l]||CLANCTA_I18N.en);
   Object.assign(I[l],AD_I18N[l]||AD_I18N.en);});
+/* Galibiyet serisi + Ödül Yolu — 8 dil ({n} sayıyla değişir) */
+const STREAK_I18N={
+  tr:{path:'Ödül Yolu',pathSub:'Bölüm kazan, yıldızlarınla yolda ilerle!',pathNext:'Sıradaki ödüle {n} yıldız',pathEnd:'Yol tamam!',pathLeft:'{n} gün kaldı',pathAll:'HEPSİNİ AL',pathAuto:'Geçen ayki ödüllerin eklendi',ws:'Galibiyet serisi: {n}',wsSub:'Yeni bölümleri arka arkaya kazan, güçlerle başla',wsKeep:'Devam edersen {n} serin korunur',wsQuit:'Çıkarsan {n} serin bozulur',wsLost:'Galibiyet serisi bitti'},
+  en:{path:'Reward Path',pathSub:'Win levels and move along with your stars!',pathNext:'{n} stars to next reward',pathEnd:'Path complete!',pathLeft:'{n} days left',pathAll:'CLAIM ALL',pathAuto:"Last month's rewards were added",ws:'Win streak: {n}',wsSub:'Win new levels in a row to start with power-ups',wsKeep:'Continue to keep your streak of {n}',wsQuit:'Leaving ends your streak of {n}',wsLost:'Win streak ended'},
+  de:{path:'Belohnungspfad',pathSub:'Gewinne Level und rücke mit Sternen vor!',pathNext:'Noch {n} Sterne bis zur Belohnung',pathEnd:'Pfad geschafft!',pathLeft:'Noch {n} Tage',pathAll:'ALLE ABHOLEN',pathAuto:'Belohnungen vom letzten Monat erhalten',ws:'Siegesserie: {n}',wsSub:'Gewinne neue Level in Folge und starte mit Extras',wsKeep:'Weiterspielen rettet deine {n}er-Serie',wsQuit:'Verlassen beendet deine {n}er-Serie',wsLost:'Siegesserie beendet'},
+  es:{path:'Camino de premios',pathSub:'¡Gana niveles y avanza con tus estrellas!',pathNext:'{n} estrellas para el próximo premio',pathEnd:'¡Camino completo!',pathLeft:'Quedan {n} días',pathAll:'RECOGER TODO',pathAuto:'Se añadieron tus premios del mes pasado',ws:'Racha de victorias: {n}',wsSub:'Gana niveles nuevos seguidos y empieza con poderes',wsKeep:'Continúa para conservar tu racha de {n}',wsQuit:'Si sales, pierdes tu racha de {n}',wsLost:'Racha terminada'},
+  fr:{path:'Chemin des cadeaux',pathSub:'Gagne des niveaux et avance avec tes étoiles !',pathNext:'{n} étoiles avant le prochain cadeau',pathEnd:'Chemin terminé !',pathLeft:'{n} jours restants',pathAll:'TOUT RÉCUPÉRER',pathAuto:'Cadeaux du mois dernier ajoutés',ws:'Série de victoires : {n}',wsSub:'Enchaîne les nouveaux niveaux et démarre avec des bonus',wsKeep:'Continue pour garder ta série de {n}',wsQuit:'Quitter met fin à ta série de {n}',wsLost:'Série terminée'},
+  it:{path:'Via dei premi',pathSub:'Vinci livelli e avanza con le tue stelle!',pathNext:'{n} stelle al prossimo premio',pathEnd:'Percorso completato!',pathLeft:'{n} giorni rimasti',pathAll:'RITIRA TUTTO',pathAuto:'Premi del mese scorso aggiunti',ws:'Serie di vittorie: {n}',wsSub:'Vinci nuovi livelli di fila e parti con i potenziamenti',wsKeep:'Continua per salvare la serie di {n}',wsQuit:'Se esci perdi la serie di {n}',wsLost:'Serie terminata'},
+  pt:{path:'Trilha de prêmios',pathSub:'Vença fases e avance com suas estrelas!',pathNext:'{n} estrelas até o próximo prêmio',pathEnd:'Trilha completa!',pathLeft:'Faltam {n} dias',pathAll:'PEGAR TUDO',pathAuto:'Prêmios do mês passado adicionados',ws:'Sequência de vitórias: {n}',wsSub:'Vença fases novas seguidas e comece com poderes',wsKeep:'Continue para manter a sequência de {n}',wsQuit:'Sair encerra sua sequência de {n}',wsLost:'Sequência encerrada'},
+  ru:{path:'Путь наград',pathSub:'Проходи уровни и продвигайся со звёздами!',pathNext:'До следующей награды звёзд: {n}',pathEnd:'Путь пройден!',pathLeft:'Осталось дней: {n}',pathAll:'ЗАБРАТЬ ВСЁ',pathAuto:'Награды за прошлый месяц добавлены',ws:'Серия побед: {n}',wsSub:'Побеждай на новых уровнях подряд и начинай с бонусами',wsKeep:'Продолжи, чтобы сохранить серию: {n}',wsQuit:'Выход прервёт серию: {n}',wsLost:'Серия побед прервана'}};
+Object.keys(I).forEach(l=>{Object.assign(I[l],STREAK_I18N[l]||STREAK_I18N.en);});
 const t=k=>(I[Save.data.settings.lang]&&I[Save.data.settings.lang][k])||I.en[k]||I.tr[k]||k;
+const tn=(k,n)=>t(k).replace('{n}',n);
 /* Giriş ekranı karşılama alt başlığı (v51) — 8 dil */
 const AUTHX_I18N={
   tr:{authHi:'🎯 Bulmaca krallığına hoş geldin!'},
@@ -2016,6 +2078,7 @@ const Save={
     questDay:'',quests:[],clan:null,seenTut:false,tut:{},wheelDay:'',wheelStreak:0,wheelLastDay:'',
     achievements:{},stats:{levelsWon:0,totalCombos:0,bigMatches:0,specials:0,starsEarned:0,chocoEaten:0,chestsOpened:0,honeyCleared:0},
     dailyBonusDay:'',dailyBonusStreak:0,dailyBonusLast:'',
+    winStreak:0,streakOpen:0,path:null,
     settings:{sfx:true,voice:false,music:true,vib:true,lang:'tr',serverUrl:'',reduceMotion:false,activeTheme:'seasonal'}},
   load(){
     try{
@@ -3586,6 +3649,7 @@ function addScore(v){
     while(Save.data.xpAcc>=120){Save.data.xpAcc-=120;xpPts++;}
     if(xpPts>0)gainXp(xpPts,'play');}}
 function spendMove(){
+  streakMark();
   if(curLevel.mode==='time'||curLevel.mode==='timeatk')return; // ⚡ zaman modlarında hamle düşmez
   moves--;updateMoves();}
 function missionDone(){return!curLevel.collect.length||curLevel.collect.every(cl=>(got[cl.type]||0)>=cl.need);}
@@ -3670,6 +3734,9 @@ async function finishWin(){
   if(tok!==runToken)return;
   if(state!=='play')return; // Oyuncu sugar rush sırasında haritaya/menüye döndüyse paneli geri açma (v53)
   const stars=score>=curLevel.t3?3:score>=curLevel.t2?2:1;
+  if(streakLevel())Save.data.winStreak=(Save.data.winStreak||0)+1;
+  Save.data.streakOpen=0;
+  if(!autoPlay)pathState().pts+=stars;
   const prev=Save.data.best[curLevel.n]||0;
   const newRec=score>prev;
   if(newRec)Save.data.best[curLevel.n]=score;
@@ -3699,6 +3766,8 @@ async function finishWin(){
   $('#winTitle').textContent=t('level')+' '+curLevel.n+' — '+t('winDone');
   $('#bestVal').textContent=fmt(Save.data.best[curLevel.n]||score);
   $('#newRec').style.display=newRec?'block':'none';
+  $('#winExtra').textContent=autoPlay?'':(Save.data.winStreak>0?'🔥 '+tn('ws',Save.data.winStreak)+' · ':'')+t('path')+' +'+stars+' ★';
+  updatePathBadge();
   const sv=$$('#ov-win .wstar');
   sv.forEach(s=>s.classList.remove('earn'));
   Ads.lastWinGold=0;const ag=$('#btnAdGold');if(ag)ag.style.display='none';
@@ -3763,6 +3832,7 @@ function finishLose(){
     bs.style.display='flex';
     $('#shieldLbl').textContent=t('useShield')+' ('+Save.data.shields+')';
   }else bs.style.display='none';
+  streakRisk($('#loseStreak'),'wsKeep');
   $('#ov-lose').classList.add('show');
   busy=false;}
 function renderTimeUI(){
@@ -3865,6 +3935,7 @@ function startLevel(n){
     return;}
   runToken++;
   cancelTweens();
+  streakBreak();
   curLevel=getLevel(n);
   score=0;dispScore=0;moves=curLevel.moves;finished=false;pausedFlag=false;
   got=[];orderDone={};sel=null;hintMove=null;idleT=0;starVoiced=[false,false];
@@ -3980,6 +4051,7 @@ function showPreLevel(){
   // Rekor satırı — bu bölümde daha önce oynanmışsa göster
   const pb=$('#preBest'),prevBest=Save.data.best[curLevel.n]||0;
   if(pb){if(prevBest>0){pb.style.display='flex';$('#preBestVal').textContent=t('best')+': '+fmt(prevBest);}else pb.style.display='none';}
+  renderPreStreak();
   ov.classList.add('show');
   clearTimeout(showPreLevel._at);
   if(autoPlay)showPreLevel._at=setTimeout(()=>{if(runToken===tok&&$('#ov-prelevel').classList.contains('show'))beginLevel();},900);}
@@ -3991,6 +4063,7 @@ function beginLevel(){
   clearTimeout(showPreLevel._at);
   Sfx.click();Sfx.pop(2,2);
   inputLockUntil=performance.now()+250;
+  streakBoost(runToken);
   const lv=curLevel.n,isTime=curLevel.mode==='time';
   if(isTime&&!Save.data.tut.time){Save.data.tut.time=1;Save.write();setTimeout(()=>toast(t('tutTime'),3200),2200);}
   if(curLevel.locked.length&&!Save.data.tut.ice){Save.data.tut.ice=1;Save.write();setTimeout(()=>toast(t('tutIce'),3200),2400);}
@@ -5752,6 +5825,108 @@ function applyWheelReward(r){
   if(bonus>0){const res=$('#wheelResult');res.textContent+='  +'+bonus+'💰 🔥';}
   Save.write();updateGold();updateLifeUI();updateBoostBar();}
 
+/* ============ GALİBİYET SERİSİ ============
+   Yalnız sıradaki yeni bölümde işler: eski bölümü tekrar oynamak seriyi ne büyütür ne bozar.
+   İlk hamlede streakOpen yazılır; bölüm kazanılmadan yeni bir bölüm başlarsa seri biter.
+   Böylece "Yeniden", haritaya dönmek ve sayfayı kapatmak kaybetmekten kaçış yolu olmaz. */
+const STREAK_MIN_LEVEL=5; // ilk 4 bölüm öğretici: tahtaya karışılmaz
+const STREAK_SPECIALS=['line','bomb','rainbow'];
+const STREAK_ICONS={
+  line:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="6" fill="#F26BB5"/><path d="M3 9h18M3 15h18" stroke="#fff" stroke-width="2.6"/></svg>',
+  bomb:'<svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="14" r="8" fill="#4A2456"/><circle cx="8.4" cy="11.4" r="2" fill="#fff" opacity=".6"/><path d="M16.5 8.5l2.2-2.2" stroke="#8A5A2B" stroke-width="2.4" stroke-linecap="round"/><path d="M20 1.8l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" fill="#FFB52E"/></svg>',
+  rainbow:'<svg viewBox="0 0 24 24"><path d="M12 12V2a10 10 0 018.7 5z" fill="#FF5A5F"/><path d="M12 12l8.7-5a10 10 0 010 10z" fill="#FFB52E"/><path d="M12 12l8.7 5A10 10 0 0112 22z" fill="#FFE066"/><path d="M12 12v10a10 10 0 01-8.7-5z" fill="#4CC96B"/><path d="M12 12l-8.7 5a10 10 0 010-10z" fill="#4DA3FF"/><path d="M12 12L3.3 7A10 10 0 0112 2z" fill="#A66BFF"/><circle cx="12" cy="12" r="3.4" fill="#fff"/></svg>'};
+function streakLevel(){return !autoPlay&&!!curLevel&&curLevel.n===Save.data.unlocked;}
+function streakMark(){
+  if(Save.data.streakOpen||!streakLevel())return;
+  Save.data.streakOpen=curLevel.n;Save.write();}
+function streakBreak(){
+  if(!Save.data.streakOpen)return;
+  const had=Save.data.winStreak>0;
+  Save.data.streakOpen=0;Save.data.winStreak=0;Save.write();
+  if(had)setTimeout(()=>toast(t('wsLost'),2600),500);}
+function streakRisk(el,key){
+  const on=!!Save.data.streakOpen&&Save.data.winStreak>0;
+  el.style.display=on?'block':'none';
+  if(on)el.textContent='🔥 '+tn(key,Save.data.winStreak);}
+function renderPreStreak(){
+  const el=$('#preStreak'),on=streakLevel()&&curLevel.n>=STREAK_MIN_LEVEL,n=Save.data.winStreak||0;
+  el.style.display=on?'block':'none';
+  if(!on)return;
+  el.innerHTML='<b>🔥 '+tn('ws',n)+'</b><span>'+t('wsSub')+'</span><div class="ws-slots">'+
+    STREAK_SPECIALS.map((k,i)=>'<i class="'+(i<n?'on':'')+'">'+STREAK_ICONS[k]+'</i>').join('')+'</div>';}
+/* Seri 1 → çizgili, 2 → +bomba, 3 ve üstü → +gökkuşağı */
+async function streakBoost(tok){
+  const n=Math.min(STREAK_SPECIALS.length,Save.data.winStreak||0);
+  if(!n||!streakLevel()||curLevel.n<STREAK_MIN_LEVEL)return;
+  for(let i=0;i<60&&busy;i++)await sleep(50); // taşların iniş animasyonu bitsin
+  if(tok!==runToken||busy)return;
+  busy=true;
+  for(const kind of STREAK_SPECIALS.slice(0,n)){
+    const pool=allTiles().filter(tl=>tl.type>=0&&tl.locked===0&&!tl.special&&!tl.bonus);
+    if(!pool.length)break;
+    const tl=pool[irand(pool.length)];
+    tl.special=kind==='line'?(irand(2)?'lineH':'lineV'):kind;
+    if(kind==='rainbow')tl.type=-1;
+    tl.flash=1;tl.scale=.55;
+    tween(tl,{scale:1},260,easeOutBack);
+    if(!Save.data.settings.reduceMotion)parts.push({kind:'shock',x:tl.px,y:tl.py,life:0,max:360});
+    Sfx.special();vibrate(15);
+    await sleep(240);
+    if(tok!==runToken)return;}
+  busy=false;}
+
+/* ============ ÖDÜL YOLU ============
+   Aylık ve bedava: kazanılan her yıldız bir puan. Cihazda tutulur, sunucu kaydına girmez. */
+const PATH_STEP=5;
+const PATH=[['gold',40],['hammer',1],['gold',60],['shuffle',1],['moves',1],['gold',80],['fish',1],['shield',1],['gold',100],['hammer',2],
+  ['gold',80],['shuffle',2],['gold',100],['fish',2],['lives',6],['gold',120],['moves',2],['shield',1],['gold',150],['gold',500]];
+const PATH_ICONS={gold:'💰',hammer:'🔨',shuffle:'🔀',moves:'⏱️',fish:'🐠',shield:'🛡️',lives:'❤️'};
+const pathReached=p=>Math.min(PATH.length,Math.floor(p.pts/PATH_STEP));
+const pathReady=p=>PATH.map((_,i)=>i).filter(i=>i<pathReached(p)&&!p.got.includes(i));
+function pathGrant(p){
+  const ready=pathReady(p);
+  ready.forEach(i=>pathGive(p,i));
+  return ready.length>0;}
+function pathGive(p,i){
+  const[kind,amt]=PATH[i],d=Save.data;
+  p.got.push(i);
+  if(kind==='gold')d.gold+=amt;
+  else if(kind==='shield')d.shields=(d.shields||0)+amt;
+  else if(kind==='lives'){d.lives=LIVES_MAX;d.livesNext=0;}
+  else d.items[kind]=(d.items[kind]||0)+amt;}
+function pathState(){
+  const now=new Date(),key=now.getFullYear()+'-'+(now.getMonth()+1);
+  let p=Save.data.path;
+  if(!p||p.key!==key||!Array.isArray(p.got)){
+    // Ay değişti: alınmamış ödüller yanmaz, kendiliğinden eklenir
+    if(p&&Array.isArray(p.got)&&pathGrant(p)){updateGold();setTimeout(()=>toast('🎁 '+t('pathAuto'),3200),2600);}
+    p=Save.data.path={key:key,pts:0,got:[]};Save.write();}
+  return p;}
+function updatePathBadge(){
+  const p=pathState(),n=pathReached(p);
+  $('#pathMenuNum').textContent=n+'/'+PATH.length;
+  $('#pathMenuFill').style.width=Math.min(100,p.pts/(PATH.length*PATH_STEP)*100)+'%';
+  $('#btnPath').classList.toggle('hasdot',pathReady(p).length>0);}
+function renderPath(){
+  const p=pathState(),n=pathReached(p),now=new Date();
+  const days=new Date(now.getFullYear(),now.getMonth()+1,0).getDate()-now.getDate()+1;
+  $('#pathNext').textContent=n>=PATH.length?t('pathEnd'):tn('pathNext',(n+1)*PATH_STEP-p.pts);
+  $('#pathLeft').textContent=tn('pathLeft',days);
+  $('#pathFill').style.width=Math.min(100,p.pts/(PATH.length*PATH_STEP)*100)+'%';
+  const grid=$('#pathGrid');grid.innerHTML='';
+  PATH.forEach(([kind,amt],i)=>{
+    const done=p.got.includes(i),ready=i<n&&!done;
+    const b=document.createElement('button');
+    b.className='path-step'+(done?' done':ready?' ready':'');
+    b.disabled=!ready;
+    b.innerHTML='<small>'+(i+1)+'</small><span class="ps-ic">'+PATH_ICONS[kind]+'</span><span class="ps-amt">'+(kind==='gold'||kind==='lives'?amt:'+'+amt)+'</span>';
+    b.addEventListener('click',()=>{pathGive(pathState(),i);pathClaimed();});
+    grid.appendChild(b);});
+  $('#btnPathAll').style.display=pathReady(p).length>1?'flex':'none';}
+function pathClaimed(){
+  Save.write();Sfx.coin();vibrate(25);
+  updateGold();updateLifeUI();updateBoostBar();updatePathBadge();renderPath();}
+
 /* ============ GÜNLÜK BONUS ============ */
 const DAILY_REWARDS=[
   {day:1,gold:30,label:'30💰'},{day:2,gold:40,label:'40💰'},
@@ -6164,6 +6339,7 @@ function showScreen(id){
     $('#btnDaily').classList.toggle('hasdot',dailyBonusAvailable());
     $('#btnWheel').classList.toggle('hasdot',wheelAvailable());
     $('#btnQuests').classList.toggle('hasdot',questClaimable()>0);
+    updatePathBadge();
     const ln=$('#menuLevelNum');if(ln)ln.textContent=t('level')+' '+Save.data.unlocked;}}
 function toast(msg,dur){
   const el=$('#toast');el.textContent=msg;el.classList.add('show');
@@ -6584,6 +6760,8 @@ function wireUI(){
   $('#btnPlay').addEventListener('click',()=>{Sfx.ensure();Sfx.click();showScreen('scr-map');});
   $('#btnMapBack').addEventListener('click',()=>{Sfx.click();showScreen('scr-menu');});
   $('#btnGarden').addEventListener('click',()=>{Sfx.click();renderGarden();$('#ov-garden').classList.add('show');startGardenAnim();});
+  $('#btnPath').addEventListener('click',()=>{Sfx.click();renderPath();$('#ov-path').classList.add('show');});
+  $('#btnPathAll').addEventListener('click',()=>{pathGrant(pathState());pathClaimed();});
   $('#btnQuests').addEventListener('click',()=>{Sfx.click();questInit();updateGold();renderQuests();$('#ov-quest').classList.add('show');});
   $('#btnMapQuests').addEventListener('click',()=>{Sfx.click();questInit();updateGold();renderQuests();$('#ov-quest').classList.add('show');});
   $('#btnRanks').addEventListener('click',async()=>{Sfx.click();$('#rankList').innerHTML='';$('#ov-rank').classList.add('show');await buildRanks();});
@@ -6749,7 +6927,8 @@ function wireUI(){
     Save.data.shields=1;
     Save.data.clan=null;Save.data.questDay='';Save.data.quests=[];Save.data.wheelDay='';Save.data.wheelStreak=0;Save.data.wheelLastDay='';
     Save.data.achievements={};Save.data.stats={levelsWon:0,totalCombos:0,bigMatches:0,specials:0,starsEarned:0};
-    Save.write();
+    Save.data.winStreak=0;Save.data.streakOpen=0;Save.data.path=null;
+    Save.write();updatePathBadge();
     $('#ov-confirm').classList.remove('show');
     updateGold();updateQuestBadges();updateLifeUI();updateWheelBadge();updateAchievementsBadge();
     toast(t('resetDone'));});
@@ -6773,6 +6952,7 @@ function wireUI(){
     if(state!=='play'||finished)return;
     pausedFlag=true;
     renderPauseStats();
+    streakRisk($('#pauseStreak'),'wsQuit');
     $('#ov-pause').classList.add('show');});
   $('#btnResume').addEventListener('click',()=>{
     Sfx.click();pausedFlag=false;
