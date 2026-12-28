@@ -33,8 +33,9 @@ Next.js kök sayfası onu iframe ile sarar ve `/api/*` bulut uçlarını sağlar
 | `POST /api/guest` | Misafir hesabı oluşturur |
 | `POST /api/register` · `/api/login` | E-posta hesabı (scrypt hash) |
 | `POST /api/save` · `/api/load` | Bulut kayıt/yükleme |
-| `GET /api/leaderboard` | Global haftalık yıldız sıralaması |
-| `POST /api/clan/*` | Klan kur / katıl / sohbet |
+| `POST /api/scores` | Bu hafta kazanılan yıldızlara göre sıralama |
+| `POST /api/clan` | `action`: `list`, `create`, `join`, `leave`, `chat`, `info` |
+| `POST /api/logout` | Oturumu kapatır |
 
 Oyun içi **Ayarlar → Sunucu Adresi** alanına kendi adresini girerek bulut modu etkinleşir;
 boşsa çevrimdışı yerel demo çalışır.
@@ -45,4 +46,4 @@ Adım adım rehber için **[YAYINLAMA.md](./YAYINLAMA.md)**: Vercel/Netlify stat
 
 ## 🧱 Teknoloji
 
-Next.js 16 (App Router) · TypeScript · Prisma + SQLite · Tailwind CSS 4 · tek dosyalık canvas oyun motoru (`public/game.html`)
+Next.js 16 (App Router) · TypeScript · Prisma + PostgreSQL · Tailwind CSS 4 · tek dosyalık canvas oyun motoru (`public/game.html`)

@@ -1,17 +1,12 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { db } from "@/lib/db";
+import { cleanProgress, mergeProgress, starSum, weekOf, type Progress } from "@/lib/progress";
+import { checkRateLimit, clientIp } from "@/lib/rate-limit";
 
 /* Fruit Storm! — bulut backend (cloud save + liderlik + klan)
    Oyun client'ı POST {base}/{ep} çağırır; ep = register|login|guest|save|load|scores|clan|ping
    Yanıt sözleşmeleri game.html içindeki Api.mock ile birebir uyumludur. */
-
-type Progress = {
-  unlocked?: number;
-  stars?: Record<string, number>;
-  best?: Record<string, number>;
-  gold?: number;
-};
 
 const hashPass = (pass: string) => {
   const salt = crypto.randomBytes(12).toString("hex");
@@ -26,19 +21,20 @@ const verifyPass = (pass: string, stored: string | null) => {
 };
 const tok = () => "tk_" + crypto.randomBytes(12).toString("hex");
 
-const starSum = (stars: Progress["stars"]) =>
-  stars && typeof stars === "object"
-    ? Object.values(stars).reduce((a: number, b) => a + (Number(b) || 0), 0)
-    : 0;
-
 const parseProgress = (raw: string | null | undefined): Progress | null => {
   if (!raw || raw === "{}") return null;
   try {
-    return JSON.parse(raw) as Progress;
+    return cleanProgress(JSON.parse(raw));
   } catch {
     return null;
   }
 };
+
+const CLAN_MAX = 30;
+const AVATARS = 6;
+const avatarOf = (v: unknown) => Math.min(AVATARS - 1, Math.max(0, Math.floor(Number(v)) || 0));
+// Adlar başka oyuncuların ekranında gösterilir: HTML'e karışabilecek karakterleri at.
+const cleanName = (v: unknown) => String(v || "").replace(/[<>&"'`]/g, "").trim().slice(0, 18);
 
 async function playerFromToken(token: unknown) {
   if (typeof token !== "string" || !token) return null;
@@ -93,15 +89,21 @@ export async function POST(
     /* ---------- PING ---------- */
     if (ep === "ping") return NextResponse.json({ ok: true });
 
+    if (
+      (ep === "register" || ep === "login" || ep === "guest") &&
+      !checkRateLimit(`${ep}:${clientIp(req)}`, 20, 10 * 60_000).allowed
+    )
+      return NextResponse.json({ ok: false, error: "tooMany" });
+
     /* ---------- KAYIT ---------- */
     if (ep === "register") {
       const email = String(b.email || "").toLowerCase().trim();
       const pass = String(b.pass || "");
-      const name = String(b.name || "").trim().slice(0, 18) || "Oyuncu";
-      const avatar = Number(b.avatar) || 0;
+      const name = cleanName(b.name) || "Oyuncu";
+      const avatar = avatarOf(b.avatar);
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))
         return NextResponse.json({ ok: false, error: "badMail" });
-      if (pass.length < 4)
+      if (pass.length < 8)
         return NextResponse.json({ ok: false, error: "shortPass" });
       const exists = await db.player.findUnique({ where: { email } });
       if (exists) return NextResponse.json({ ok: false, error: "exists" });
@@ -147,8 +149,8 @@ export async function POST(
 
     /* ---------- MİSAFİR ---------- */
     if (ep === "guest") {
-      const name = String(b.name || "Oyuncu").slice(0, 18);
-      const avatar = Number(b.avatar) || 0;
+      const name = cleanName(b.name) || "Oyuncu";
+      const avatar = avatarOf(b.avatar);
       const p = await db.player.create({
         data: { name, avatar, progress: "{}", totalStars: 0 },
       });
@@ -167,12 +169,22 @@ export async function POST(
     if (ep === "save") {
       const p = await playerFromToken(b.token);
       if (!p) return NextResponse.json({ ok: false, error: "auth" });
-      const pr = (b.progress || {}) as Progress;
+      const stored = parseProgress(p.progress);
+      const incoming = cleanProgress(b.progress);
+      // "İlerlemeyi sıfırla" bilerek üzerine yazar, diğer kayıtlar birleştirilir.
+      const pr = stored && b.reset !== true ? mergeProgress(stored, incoming) : incoming;
+      const total = starSum(pr.stars);
+      const before = stored ? starSum(stored.stars) : 0;
+      // İlk kayıt cihazdaki eski yıldızları da getirir; onlar bu haftanın kazancı değil.
+      const gain = Math.max(0, before === 0 ? Math.min(3, total) : total - before);
+      const week = weekOf(Date.now());
       await db.player.update({
         where: { id: p.id },
         data: {
           progress: JSON.stringify(pr),
-          totalStars: starSum(pr.stars),
+          totalStars: total,
+          weekKey: week,
+          weekStars: p.weekKey === week ? { increment: gain } : gain,
         },
       });
       return NextResponse.json({ ok: true });
@@ -192,30 +204,38 @@ export async function POST(
     if (ep === "scores") {
       const p = await playerFromToken(b.token);
       if (!p) return NextResponse.json({ ok: true, list: [] });
-      const stars = Math.max(0, Number(b.stars) || 0);
+      const week = weekOf(Date.now());
       await db.player.update({
         where: { id: p.id },
-        data: {
-          name: String(b.name || p.name).slice(0, 18),
-          avatar: Number.isFinite(Number(b.avatar)) ? Number(b.avatar) : p.avatar,
-          totalStars: Math.max(p.totalStars, stars),
-        },
+        data: { name: cleanName(b.name) || p.name, avatar: avatarOf(b.avatar) },
       });
-      const top = await db.player.findMany({
-        where: { id: { not: p.id }, totalStars: { gt: 0 } },
-        orderBy: { totalStars: "desc" },
-        take: 50,
-        include: { clan: true },
-      });
+      // Bu haftanın kazançları; oyuncunun kendisi her zaman listede.
+      const mine = p.weekKey === week ? p.weekStars : 0;
+      const [top, ahead] = await Promise.all([
+        db.player.findMany({
+          where: { id: { not: p.id }, weekKey: week, weekStars: { gt: 0 } },
+          orderBy: { weekStars: "desc" },
+          take: 50,
+          include: { clan: true },
+        }),
+        db.player.count({ where: { id: { not: p.id }, weekKey: week, weekStars: { gt: mine } } }),
+      ]);
       return NextResponse.json({
         ok: true,
+        me: { stars: mine, rank: ahead + 1 },
         list: top.map((t) => ({
           name: t.name,
-          stars: t.totalStars,
+          stars: t.weekStars,
           av: t.avatar,
           clan: t.clan ? t.clan.name : undefined,
         })),
       });
+    }
+
+    /* ---------- ÇIKIŞ ---------- */
+    if (ep === "logout") {
+      if (typeof b.token === "string" && b.token) await db.session.deleteMany({ where: { token: b.token } });
+      return NextResponse.json({ ok: true });
     }
 
     /* ---------- KLAN ---------- */
@@ -225,7 +245,8 @@ export async function POST(
       const action = String(b.action || "");
 
       if (action === "create") {
-        const name = String(b.name || "").trim().slice(0, 18);
+        if (p.clanId) return NextResponse.json({ ok: false, error: "inClan" });
+        const name = cleanName(b.name);
         if (name.length < 2)
           return NextResponse.json({ ok: false, error: "needField" });
         const taken = await db.clan.findUnique({ where: { name } });
@@ -247,6 +268,33 @@ export async function POST(
         });
         const payload = await clanPayload(clan.id, p.id);
         return NextResponse.json({ ok: true, clan: payload });
+      }
+
+      if (action === "list") {
+        const clans = await db.clan.findMany({
+          orderBy: { players: { _count: "desc" } },
+          take: 10,
+          include: { _count: { select: { players: true } } },
+        });
+        return NextResponse.json({
+          ok: true,
+          clans: clans.map((c) => ({ id: c.id, name: c.name, members: c._count.players, full: c._count.players >= CLAN_MAX })),
+        });
+      }
+
+      if (action === "join") {
+        if (p.clanId) return NextResponse.json({ ok: false, error: "inClan" });
+        const clan = await db.clan.findUnique({
+          where: { id: String(b.id || "") },
+          include: { _count: { select: { players: true } } },
+        });
+        if (!clan) return NextResponse.json({ ok: false, error: "clanGone" });
+        if (clan._count.players >= CLAN_MAX) return NextResponse.json({ ok: false, error: "clanFull" });
+        await db.player.update({ where: { id: p.id }, data: { clanId: clan.id } });
+        await db.clanChat.create({
+          data: { clanId: clan.id, playerId: p.id, n: "Sistem", m: p.name + " klana katıldı!" },
+        });
+        return NextResponse.json({ ok: true, clan: await clanPayload(clan.id, p.id) });
       }
 
       if (action === "leave") {
