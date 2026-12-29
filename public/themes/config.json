@@ -4,19 +4,12 @@
     "default": {
       "name": "Klasik (Candy)",
       "folder": "default",
-      "fruits": ["fr0.png", "fr1.png", "fr2.png", "fr3.png", "fr4.png", "fr5.png", "fr6.png", "fr7.png"],
-      "specials": ["sp_h.png", "sp_b.png", "sp_r.png"]
-    },
-    "realistic": {
-      "name": "Gerçekçi",
-      "folder": "realistic",
-      "fruits": ["fr0.png", "fr1.png", "fr2.png", "fr3.png", "fr4.png"]
+      "fruits": ["fr0.webp", "fr1.webp", "fr2.webp", "fr3.webp", "fr4.webp", "fr5.webp", "fr6.webp", "fr7.webp"]
     },
     "halloween": {
       "name": "Cadılar Bayramı",
       "folder": "halloween",
-      "fruits": ["fr0.png", "fr1.png", "fr2.png", "fr3.png", "fr4.png", "fr5.png", "fr6.png", "fr7.png"],
-      "specials": ["sp_h.png", "sp_b.png", "sp_r.png"],
+      "fruits": ["fr0.webp", "fr1.webp", "fr2.webp", "fr3.webp", "fr4.webp", "fr5.webp", "fr6.webp", "fr7.webp"],
       "names": {
         "tr": ["Bal Kabağı", "Şeker Mısırı", "Zehir İksiri", "Canavar", "Yarasa", "Cadı Şapkası", "Şeker Yaratık", "Hayalet"],
         "en": ["Pumpkin", "Candy Corn", "Potion", "Monster", "Bat", "Witch Hat", "Candy Critter", "Ghost"],
@@ -29,10 +22,9 @@
       }
     },
     "christmas": {
-      "name": "Noel 🎄",
+      "name": "Noel",
       "folder": "christmas",
-      "fruits": ["fr0.png", "fr1.png", "fr2.png", "fr3.png", "fr4.png", "fr5.png", "fr6.png", "fr7.png"],
-      "specials": ["sp_h.png", "sp_b.png", "sp_r.png"],
+      "fruits": ["fr0.webp", "fr1.webp", "fr2.webp", "fr3.webp", "fr4.webp", "fr5.webp", "fr6.webp", "fr7.webp"],
       "names": {
         "tr": ["Şeker Elma", "Lolipop", "Zencefil Kurabiye", "Çobanpüskülü", "Karlı Portakal", "Yılbaşı Ağacı", "Süs Topu", "Şekerleme"],
         "en": ["Candy Apple", "Lollipop", "Gingerbread", "Holly", "Snowy Orange", "Christmas Tree", "Ornament", "Wrapped Candy"],
@@ -45,10 +37,9 @@
       }
     },
     "valentine": {
-      "name": "Sevgililer 💝",
+      "name": "Sevgililer",
       "folder": "valentine",
-      "fruits": ["fr0.png", "fr1.png", "fr2.png", "fr3.png", "fr4.png", "fr5.png", "fr6.png", "fr7.png"],
-      "specials": ["sp_h.png", "sp_b.png", "sp_r.png"],
+      "fruits": ["fr0.webp", "fr1.webp", "fr2.webp", "fr3.webp", "fr4.webp", "fr5.webp", "fr6.webp", "fr7.webp"],
       "names": {
         "tr": ["Çilek", "Lolipop", "Çikolata Kalp", "Ahududu", "Kiraz", "Kapkek", "Kalp Şeker", "Gül"],
         "en": ["Strawberry", "Lollipop", "Chocolate Heart", "Raspberry", "Cherry", "Cupcake", "Sweet Heart", "Rose"],

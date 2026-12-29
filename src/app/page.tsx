@@ -4,16 +4,16 @@ import { useEffect, useRef, useState } from 'react'
 
 /* Kapak ekranı süsleri — sabit diziler (SSR/CSR hydration uyumu için random YOK) */
 const FRUITS = [
-  { e: '🍓', l: '8%', t: '16%', s: 46, d: '3.9s', dl: '0s' },
-  { e: '🍇', l: '84%', t: '13%', s: 42, d: '4.4s', dl: '.6s' },
-  { e: '🍊', l: '15%', t: '62%', s: 38, d: '3.6s', dl: '1.1s' },
-  { e: '🍉', l: '76%', t: '58%', s: 50, d: '4.8s', dl: '.3s' },
-  { e: '🍎', l: '63%', t: '25%', s: 34, d: '4.1s', dl: '1.6s' },
-  { e: '🍋', l: '27%', t: '33%', s: 30, d: '3.4s', dl: '.9s' },
-  { e: '🍌', l: '90%', t: '74%', s: 36, d: '4.6s', dl: '1.3s' },
-  { e: '🥝', l: '5%', t: '82%', s: 32, d: '4.2s', dl: '.2s' },
-  { e: '🍒', l: '44%', t: '7%', s: 28, d: '3.8s', dl: '1.9s' },
-  { e: '🍑', l: '52%', t: '80%', s: 34, d: '4s', dl: '.7s' },
+  { e: 'valentine/fr0', l: '8%', t: '16%', s: 71, d: '3.9s', dl: '0s' },
+  { e: 'default/fr4', l: '84%', t: '13%', s: 65, d: '4.4s', dl: '.6s' },
+  { e: 'default/fr5', l: '15%', t: '62%', s: 59, d: '3.6s', dl: '1.1s' },
+  { e: 'default/fr6', l: '76%', t: '58%', s: 78, d: '4.8s', dl: '.3s' },
+  { e: 'default/fr3', l: '63%', t: '25%', s: 53, d: '4.1s', dl: '1.6s' },
+  { e: 'default/fr1', l: '27%', t: '33%', s: 46, d: '3.4s', dl: '.9s' },
+  { e: 'default/fr7', l: '90%', t: '74%', s: 56, d: '4.6s', dl: '1.3s' },
+  { e: 'default/fr2', l: '5%', t: '82%', s: 50, d: '4.2s', dl: '.2s' },
+  { e: 'default/fr0', l: '44%', t: '7%', s: 43, d: '3.8s', dl: '1.9s' },
+  { e: 'default/fr5', l: '52%', t: '80%', s: 53, d: '4s', dl: '.7s' },
 ]
 
 const BUBBLES = [
@@ -107,12 +107,11 @@ export default function Home() {
                 style={{
                   left: f.l,
                   top: f.t,
-                  fontSize: f.s,
                   animationDuration: f.d,
                   animationDelay: f.dl,
                 }}
               >
-                {f.e}
+                <img src={`/themes/${f.e}.webp`} alt="" width={f.s} height={f.s} />
               </i>
             ))}
           </div>
