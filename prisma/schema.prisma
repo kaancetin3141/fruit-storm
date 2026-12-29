@@ -22,6 +22,9 @@ model Player {
   clan       Clan?     @relation(fields: [clanId], references: [id])
   sessions   Session[]
   chats      ClanChat[]
+  lifeAsk    LifeRequest?
+  lifeGifts  LifeGift[]
+  eventClaims ClanEventClaim[]
   createdAt  DateTime  @default(now())
   updatedAt  DateTime  @updatedAt
 }
@@ -52,4 +55,35 @@ model ClanChat {
   n         String
   m         String
   ts        DateTime @default(now())
+}
+
+/// Oyuncunun son can isteği (oyuncu başına tek satır). Klan değişirse istek eski klanda görünmez.
+model LifeRequest {
+  playerId  String     @id
+  player    Player     @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  clanId    String
+  taken     Int        @default(0)
+  createdAt DateTime   @default(now())
+  gifts     LifeGift[]
+
+  @@index([clanId, createdAt])
+}
+
+model LifeGift {
+  requestId String
+  request   LifeRequest @relation(fields: [requestId], references: [playerId], onDelete: Cascade)
+  playerId  String
+  player    Player      @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@id([requestId, playerId])
+}
+
+/// Haftalık klan etkinliğinde oyuncunun aldığı son ödül kademesi
+model ClanEventClaim {
+  playerId String
+  player   Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  week     Int
+  tier     Int    @default(0)
+
+  @@id([playerId, week])
 }

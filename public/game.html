@@ -755,6 +755,23 @@ body.reduce-motion .rkc-goalbar i{transition:none}
 .typing-indicator .tdot:nth-child(2){animation-delay:.2s}
 .typing-indicator .tdot:nth-child(3){animation-delay:.4s}
 @keyframes tdotBounce{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-5px);opacity:1}}
+.life-box{background:#fff;border-radius:13px;padding:9px 11px;margin-bottom:8px;box-shadow:0 2px 0 #EFD5F2}
+.life-box h3{font-size:13px;margin:0 0 6px;color:var(--ink2)}
+.life-box .btn,#lifeAskBox .btn{width:100%;font-size:14px}
+.life-box .btn:disabled,#lifeAskBox .btn:disabled,.ev-claim:disabled{opacity:.6;filter:saturate(.5);cursor:default}
+.ask-row{display:flex;align-items:center;gap:9px;padding:5px 0}
+.ask-row .av{width:31px;height:31px;border-radius:10px;flex:none}
+.ask-row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:14px;color:var(--ink)}
+.ask-row small{font-weight:700;color:#A678B8;font-size:12px}
+.ask-row .btn{width:auto;flex:none;font-size:13px;padding:8px 13px;min-height:40px}
+#lifeAskBox{width:100%}#lifeAskBox:empty{display:none}
+.ev-top{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:700;color:var(--ink2);margin-bottom:8px;flex-wrap:wrap}
+.ev-total{text-align:center;font-size:30px;font-weight:700;color:var(--ink);line-height:1.1}
+.ev-sub{text-align:center;font-size:12.5px;color:#8C5AA0;font-weight:600;margin:4px 0 9px}
+.ev-row{display:flex;align-items:center;gap:9px;background:#fff;border:2px solid transparent;border-radius:13px;padding:8px 11px;margin-bottom:6px;font-weight:700;font-size:13.5px;color:var(--ink)}
+.ev-row.ready{border-color:var(--gold)}.ev-row.done{opacity:.6}
+.ev-row .rkc-goalbar{flex:1}.ev-row b{width:38px;text-align:right}.ev-row em{font-style:normal;min-width:84px;text-align:right}
+.ev-claim{width:100%;margin-top:4px}
 #chatForm{display:flex;gap:6px}
 #chatInput{flex:1;min-width:0;border:2px solid #EFD5F2;background:#FFFDFE;border-radius:11px;padding:8px 11px;font-size:13.5px;outline:none}
 #clanCreate{display:flex;flex-direction:column;gap:9px}
@@ -1708,6 +1725,7 @@ body.reduce-motion .path-step.ready{animation:none}
   <h2 data-i="lives">Canlar</h2><div class="sub" data-i="livesSub">Her 3 saatte 1 can dolar</div>
   <div id="livesBig"></div><div id="lifeTimer">--:--:--</div>
   <div class="btns">
+    <div id="lifeAskBox"></div>
     <button class="btn b-green" id="btnLifeRefill" style="width:100%"><img class="ei" src="assets/ic/heart.webp" alt="" draggable="false"> <span data-i="refill">Tüm canlar — 300</span></button>
     <button class="btn b-brown" data-close="ov-lives" data-i="close">Kapat</button>
   </div>
@@ -1885,6 +1903,15 @@ const CLAN_I18N={
   it:{joinClan:'Unisciti a un clan',clanJoined:'Sei nel clan!',clanTaken:'Nome già in uso',inClan:'Sei già in un clan',clanFull:'Il clan è pieno',clanGone:'Il clan non esiste più',tooMany:'Troppi tentativi, attendi'},
   pt:{joinClan:'Entre em um clã',clanJoined:'Você entrou no clã!',clanTaken:'Esse nome já existe',inClan:'Você já está em um clã',clanFull:'O clã está cheio',clanGone:'O clã não existe mais',tooMany:'Muitas tentativas, aguarde'},
   ru:{joinClan:'Вступить в клан',clanJoined:'Ты в клане!',clanTaken:'Название занято',inClan:'Ты уже в клане',clanFull:'Клан заполнен',clanGone:'Клана больше нет',tooMany:'Слишком много попыток, подожди'}};
+const CLANPLUS_I18N={
+  tr:{"askLife": "Klandan can iste", "giveLife": "Gönder", "lifeAsks": "Can isteyenler", "lifeGot": "Klanından {n} can geldi!", "takeLife": "{n} canı al", "askWait": "Yeni istek: {t}", "askSent": "İstek gönderildi, klanın görecek", "lifeGiven": "Can gönderdin! +10 altın", "lifeGone": "Bu istek tamamlandı", "clanEvent": "Etkinlik", "evDesc": "Klanca yıldız toplayın, hedeflere birlikte ulaşın!", "evMine": "Senin katkın", "evNeed": "Ödül için bu hafta en az {n} yıldız kazan", "evClaimed": "Klan ödülü alındı!", "evHow": "Bitiş", "joinForLife": "Can istemek için bir klana katıl"},
+  en:{"askLife": "Ask clan for lives", "giveLife": "Send", "lifeAsks": "Life requests", "lifeGot": "Your clan sent {n} lives!", "takeLife": "Take {n} lives", "askWait": "Ask again in {t}", "askSent": "Request sent to your clan", "lifeGiven": "Life sent! +10 gold", "lifeGone": "This request is complete", "clanEvent": "Event", "evDesc": "Collect stars together and reach the goals as a clan!", "evMine": "Your share", "evNeed": "Earn at least {n} stars this week to claim", "evClaimed": "Clan reward claimed!", "evHow": "Ends in", "joinForLife": "Join a clan to ask for lives"},
+  de:{"askLife": "Clan um Leben bitten", "giveLife": "Senden", "lifeAsks": "Lebensanfragen", "lifeGot": "Dein Clan hat {n} Leben geschickt!", "takeLife": "{n} Leben nehmen", "askWait": "Neue Anfrage in {t}", "askSent": "Anfrage an den Clan gesendet", "lifeGiven": "Leben gesendet! +10 Gold", "lifeGone": "Anfrage ist schon erfüllt", "clanEvent": "Event", "evDesc": "Sammelt gemeinsam Sterne und erreicht die Ziele!", "evMine": "Dein Beitrag", "evNeed": "Verdiene diese Woche mindestens {n} Sterne", "evClaimed": "Clan-Belohnung erhalten!", "evHow": "Endet in", "joinForLife": "Tritt einem Clan bei, um Leben zu erbitten"},
+  es:{"askLife": "Pedir vidas al clan", "giveLife": "Enviar", "lifeAsks": "Piden vidas", "lifeGot": "¡Tu clan envió {n} vidas!", "takeLife": "Tomar {n} vidas", "askWait": "Pide de nuevo en {t}", "askSent": "Petición enviada al clan", "lifeGiven": "¡Vida enviada! +10 oro", "lifeGone": "Esta petición ya está completa", "clanEvent": "Evento", "evDesc": "¡Reunid estrellas y alcanzad las metas en clan!", "evMine": "Tu aporte", "evNeed": "Gana al menos {n} estrellas esta semana", "evClaimed": "¡Premio del clan recibido!", "evHow": "Termina en", "joinForLife": "Únete a un clan para pedir vidas"},
+  fr:{"askLife": "Demander des vies au clan", "giveLife": "Envoyer", "lifeAsks": "Demandes de vies", "lifeGot": "Ton clan a envoyé {n} vies !", "takeLife": "Prendre {n} vies", "askWait": "Nouvelle demande dans {t}", "askSent": "Demande envoyée au clan", "lifeGiven": "Vie envoyée ! +10 or", "lifeGone": "Cette demande est complète", "clanEvent": "Événement", "evDesc": "Gagnez des étoiles ensemble et atteignez les objectifs !", "evMine": "Ta part", "evNeed": "Gagne au moins {n} étoiles cette semaine", "evClaimed": "Récompense du clan reçue !", "evHow": "Fin dans", "joinForLife": "Rejoins un clan pour demander des vies"},
+  it:{"askLife": "Chiedi vite al clan", "giveLife": "Invia", "lifeAsks": "Richieste di vite", "lifeGot": "Il clan ha inviato {n} vite!", "takeLife": "Prendi {n} vite", "askWait": "Richiedi tra {t}", "askSent": "Richiesta inviata al clan", "lifeGiven": "Vita inviata! +10 oro", "lifeGone": "Richiesta già completa", "clanEvent": "Evento", "evDesc": "Raccogliete stelle insieme e raggiungete gli obiettivi!", "evMine": "Il tuo contributo", "evNeed": "Guadagna almeno {n} stelle questa settimana", "evClaimed": "Premio del clan ricevuto!", "evHow": "Finisce tra", "joinForLife": "Unisciti a un clan per chiedere vite"},
+  pt:{"askLife": "Pedir vidas ao clã", "giveLife": "Enviar", "lifeAsks": "Pedidos de vidas", "lifeGot": "Seu clã enviou {n} vidas!", "takeLife": "Pegar {n} vidas", "askWait": "Peça de novo em {t}", "askSent": "Pedido enviado ao clã", "lifeGiven": "Vida enviada! +10 ouro", "lifeGone": "Este pedido já foi atendido", "clanEvent": "Evento", "evDesc": "Juntem estrelas e alcancem as metas em clã!", "evMine": "Sua parte", "evNeed": "Ganhe pelo menos {n} estrelas nesta semana", "evClaimed": "Prêmio do clã recebido!", "evHow": "Termina em", "joinForLife": "Entre em um clã para pedir vidas"},
+  ru:{"askLife": "Попросить жизни у клана", "giveLife": "Отправить", "lifeAsks": "Просят жизни", "lifeGot": "Жизни от клана: {n}", "takeLife": "Забрать жизни: {n}", "askWait": "Новая просьба через {t}", "askSent": "Просьба отправлена клану", "lifeGiven": "Жизнь отправлена! +10 золота", "lifeGone": "Эта просьба уже выполнена", "clanEvent": "Событие", "evDesc": "Собирайте звёзды вместе и достигайте целей!", "evMine": "Твой вклад", "evNeed": "Заработай на этой неделе звёзд: {n}", "evClaimed": "Награда клана получена!", "evHow": "До конца", "joinForLife": "Вступи в клан, чтобы просить жизни"}};
 const WEEKGOAL_I18N={
   tr:{weekGoal:'Haftalık hedef'},en:{weekGoal:'Weekly goal'},de:{weekGoal:'Wochenziel'},es:{weekGoal:'Meta semanal'},
   fr:{weekGoal:'Objectif hebdo'},it:{weekGoal:'Obiettivo settimanale'},pt:{weekGoal:'Meta semanal'},ru:{weekGoal:'Недельная цель'}};
@@ -2003,6 +2030,7 @@ Object.keys(I).forEach(l=>{
   I[l].stamp=STAMP_I18N[l]||STAMP_I18N.en;
   Object.assign(I[l],WEEKGOAL_I18N[l]||WEEKGOAL_I18N.en);
   Object.assign(I[l],CLAN_I18N[l]||CLAN_I18N.en);
+  Object.assign(I[l],CLANPLUS_I18N[l]||CLANPLUS_I18N.en);
   Object.assign(I[l],MOTION_I18N[l]||MOTION_I18N.en);
   Object.assign(I[l],HINT_I18N[l]||HINT_I18N.en);
   Object.assign(I[l],SEASON_I18N[l]||SEASON_I18N.en);
@@ -4057,6 +4085,7 @@ function startLevel(n){
   if(Save.data.lives<=0&&!autoPlay){
     updateLifeUI();
     $('#lifeTimer').textContent=lifeTimerTxt();
+    renderLifeAsk();clanSync();
     $('#ov-lives').classList.add('show');
     Sfx.bad();
     return;}
@@ -6257,14 +6286,108 @@ async function clanJoin(id){return clanSet(await Api.req('clan',{action:'join',i
 /* Sunucu yanıtını uygular; hata varsa oyuncuya söyler (sahte yerel klan kurulmaz). */
 function clanSet(res){
   if(!res.ok||!res.clan){Sfx.bad();toast(t(res.error||'srvFail'));return false;}
-  Save.data.clan=res.clan;Save.write();return true;}
+  Save.data.clan=res.clan;clanStamp();Save.write();return true;}
 /* Klan ekranı açılınca üyeleri ve sohbeti sunucudan tazele. */
 async function clanSync(){
   const r=await Api.req('clan',{action:'info',token:Save.data.session});
   if(!r.ok)return;
-  Save.data.clan=r.clan||null;Save.write();
+  Save.data.clan=r.clan||null;clanStamp();Save.write();clanLastSync=Date.now();
+  updateClanBadge();renderLifeAsk();
   const typing=$('#chatInput')&&$('#chatInput').value;
   if($('#ov-clan').classList.contains('show')&&!typing&&!$('#clanNameIn'))renderClan();}
+/* ---- can yardımlaşması + haftalık klan etkinliği ---- */
+let clanLastSync=0,clanBusy=false;
+const EV_REWARDS=[{gold:60},{gold:120,hammer:1},{gold:250,fish:1}];
+const tf=(k,v)=>t(k).replace(/\{\w\}/,v);
+// Sunucu kalan süreyi verir; cihaz saati yanlış olsa da sayaç doğru kalsın diye varış anına çevrilir
+function clanStamp(){const c=Save.data.clan;if(c&&c.life)c.life.at=Date.now()+c.life.waitMs;}
+function lifeWait(){const l=Save.data.clan.life;return Math.max(0,(l.at||0)-Date.now());}
+function evOpen(){const e=Save.data.clan&&Save.data.clan.event;return e?e.goals.filter(g=>e.stars>=g).length:0;}
+function evClaimable(){const e=Save.data.clan&&Save.data.clan.event;return !!e&&e.mine>=e.need&&evOpen()>e.claimed;}
+function updateClanBadge(){
+  const c=Save.data.clan;
+  $('#btnClan').classList.toggle('hasdot',!!c&&(!!(c.asks&&c.asks.length)||!!(c.life&&c.life.ready>0&&Save.data.lives<LIVES_MAX)||evClaimable()));}
+async function clanAct(body){ // çift dokunuşta ikinci istek gitmesin
+  if(clanBusy)return null;
+  clanBusy=true;
+  const r=await Api.req('clan',Object.assign({token:Save.data.session},body));
+  clanBusy=false;
+  if(!r.ok){
+    // askWait/evNeed: ekran eskimiş demektir, tazelemek yeterli
+    if(r.error!=='askWait'&&r.error!=='evNeed'){Sfx.bad();toast(t(r.error||'srvFail'));}
+    clanSync();return null;}
+  if(r.clan){Save.data.clan=r.clan;clanStamp();Save.write();}
+  return r;}
+function clanRefresh(){
+  updateClanBadge();renderLifeAsk();updateLifeUI();updateGold();
+  $('#lifeTimer').textContent=lifeTimerTxt();
+  if($('#ov-clan').classList.contains('show')&&Save.data.clan&&!($('#chatInput')&&$('#chatInput').value))renderClan();}
+async function askLife(){
+  if(await clanAct({action:'askLife'})){Sfx.click();toast(t('askSent'));clanRefresh();}}
+async function giveLife(id){
+  const r=await clanAct({action:'giveLife',id:id});if(!r)return;
+  if(r.given){Save.data.gold=(Save.data.gold||0)+10;Save.write();Sfx.coin();toast('[[heart]] '+t('lifeGiven'));}
+  else toast(t('lifeGone'));
+  clanRefresh();}
+async function takeLife(){
+  livesTick();
+  const room=LIVES_MAX-Save.data.lives;
+  if(room<=0){toast(t('lifeFull'));return;}
+  const r=await clanAct({action:'takeLife',max:room});if(!r)return;
+  if(r.lives>0){
+    Save.data.lives=Math.min(LIVES_MAX,Save.data.lives+r.lives);
+    if(Save.data.lives>=LIVES_MAX)Save.data.livesNext=0;
+    Save.write();Sfx.coin();toast('[[heart]] '+tf('lifeGot',r.lives));}
+  await clanSync();clanRefresh();}
+async function claimClanEvent(){
+  const r=await clanAct({action:'claimEvent'});if(!r)return;
+  for(let i=r.from;i<r.to;i++){const w=EV_REWARDS[i];if(!w)continue;
+    for(const k in w){if(k==='gold')Save.data.gold=(Save.data.gold||0)+w[k];else Save.data.items[k]=(Save.data.items[k]||0)+w[k];}}
+  if(r.to>r.from){Save.write();updateBoostBar();Sfx.coin();toast('[[gift]] '+t('evClaimed'));}
+  clanRefresh();}
+/* istek düğmesi: hazır can varsa "al", süre dolmadıysa geri sayım, yoksa "iste" */
+function lifeAskBtn(){
+  const l=Save.data.clan.life,b=document.createElement('button'),w=lifeWait();
+  b.className='btn '+(l.ready>0?'b-green':'b-blue');
+  if(l.ready>0){b.textContent='[[heart]] '+tf('takeLife',l.ready);b.addEventListener('click',takeLife);}
+  else if(w>0){b.disabled=true;b.textContent=l.got+'/'+l.max+' · '+tf('askWait',Math.floor(w/36e5)+':'+String(Math.ceil(w%36e5/6e4)%60).padStart(2,'0'));}
+  else{b.textContent='[[heart]] '+t('askLife');b.addEventListener('click',askLife);}
+  return b;}
+function renderLifeAsk(){
+  const box=$('#lifeAskBox');if(!box)return;
+  box.innerHTML='';
+  const c=Save.data.clan;
+  if(c&&c.life)box.appendChild(lifeAskBtn());
+  else if(!c&&Save.data.session){
+    const b=document.createElement('button');b.className='btn b-blue';b.textContent='[[people]] '+t('joinForLife');
+    b.addEventListener('click',()=>{hideOverlays();openClan();});box.appendChild(b);}}
+function renderClanLives(body){
+  const c=Save.data.clan;if(!c.life)return;
+  const box=document.createElement('div');box.className='life-box';
+  if(c.asks.length){
+    const h=document.createElement('h3');h.textContent=t('lifeAsks');box.appendChild(h);
+    c.asks.forEach(a=>{
+      const row=document.createElement('div');row.className='ask-row';
+      const av=document.createElement('canvas');av.width=av.height=68;av.className='av';
+      av.getContext('2d').drawImage(BICONS[a.av||0],0,0,68,68);
+      const nm=document.createElement('span');nm.textContent=a.name;
+      const n=document.createElement('small');n.textContent=a.got+'/'+a.max;
+      const b=document.createElement('button');b.className='btn b-green';b.textContent='[[heart]] '+t('giveLife');
+      b.addEventListener('click',()=>giveLife(a.id));
+      row.append(av,nm,n,b);box.appendChild(row);});}
+  box.appendChild(lifeAskBtn());
+  body.appendChild(box);}
+function renderClanEvent(body){
+  const e=Save.data.clan.event,open=evOpen(),box=document.createElement('div');
+  box.innerHTML='<div class="ev-total">[[star]] '+fmt(e.stars)+'</div><div class="ev-sub">'+t('evDesc')+'</div>'+
+    '<div class="ev-top"><span>'+t('evMine')+': '+e.mine+' [[star]]</span><span>'+t('evHow')+': '+weekResetCountdown()+'</span></div>'+
+    e.goals.map((g,i)=>'<div class="ev-row '+(i<e.claimed?'done':i<open?'ready':'')+'"><b>'+g+'</b><div class="rkc-goalbar"><i class="'+(e.stars>=g?'full':'')+'" style="width:'+Math.min(100,e.stars/g*100)+'%"></i></div><em>'+
+      (i<e.claimed?'✓':Object.entries(EV_REWARDS[i]).map(p=>'['+'['+(p[0]==='gold'?'coin':p[0])+']] '+p[1]).join(' '))+'</em></div>').join('');
+  if(open>e.claimed){
+    const b=document.createElement('button');b.className='btn b-green ev-claim';
+    b.disabled=e.mine<e.need;b.textContent=b.disabled?tf('evNeed',e.need):'[[gift]] '+t('claim');
+    b.addEventListener('click',claimClanEvent);box.appendChild(b);}
+  body.appendChild(box);}
 function openClan(){Sfx.click();renderClan();$('#ov-clan').classList.add('show');clanSync();}
 let clanTab='members';
 function renderClan(){
@@ -6298,13 +6421,16 @@ function renderClan(){
     '<div id="clanMeta">'+clan.members.length+' '+t('members')+' · '+fmt(clan.members.reduce((a,m)=>a+(m.stars||0),0))+' '+t('clanStars')+'</div>';
   body.appendChild(head);
   const tabs=document.createElement('div');tabs.id='clanTabs';
-  [['members',t('members')],['chat',t('chat')]].forEach(p=>{
+  if(clanTab==='event'&&!clan.event)clanTab='members';
+  [['members',t('members')],['event',t('clanEvent')],['chat',t('chat')]].filter(p=>p[0]!=='event'||clan.event).forEach(p=>{
     const b=document.createElement('button');b.textContent=p[1];
     b.classList.toggle('on',clanTab===p[0]);
     b.addEventListener('click',()=>{Sfx.click();clanTab=p[0];renderClan();});
     tabs.appendChild(b);});
   body.appendChild(tabs);
-  if(clanTab==='members'){
+  if(clanTab==='event')renderClanEvent(body);
+  else if(clanTab==='members'){
+    renderClanLives(body);
     const list=document.createElement('div');list.id='clanMembers';
     clan.members.slice().sort((a,b)=>(b.stars||0)-(a.stars||0)).forEach(m=>{
       const row=document.createElement('div');row.className='rrow'+(m.you?' you':'');
@@ -6469,6 +6595,8 @@ function showScreen(id){
     $('#btnWheel').classList.toggle('hasdot',wheelAvailable());
     $('#btnQuests').classList.toggle('hasdot',questClaimable()>0);
     updatePathBadge();
+    updateClanBadge();
+    if(Save.data.session&&Save.data.clan&&Date.now()-clanLastSync>12e4){clanLastSync=Date.now();clanSync();}
     const ln=$('#menuLevelNum');if(ln)ln.textContent=t('level')+' '+Save.data.unlocked;}}
 function toast(msg,dur){
   const el=$('#toast');el.textContent=msg;el.classList.add('show');
@@ -6909,6 +7037,7 @@ function wireUI(){
   document.querySelector('.res-chip.lives')?.addEventListener('click',()=>{
     Sfx.click();updateLifeUI();
     $('#lifeTimer').textContent=lifeTimerTxt();
+    renderLifeAsk();clanSync();
     $('#ov-lives').classList.add('show');});
   $('#btnLifeRefill').addEventListener('click',()=>{
     if(Save.data.lives>=LIVES_MAX){toast(t('lifeFull'));return;}

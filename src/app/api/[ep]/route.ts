@@ -3,6 +3,9 @@ import crypto from "crypto";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { cleanProgress, creditableStars, mergeProgress, starSum, weekOf, type Progress } from "@/lib/progress";
+import {
+  askWaitMs, EVENT_MIN_STARS, eventGoals, eventTier, LIFE_ASK_MAX, LIFE_ASK_TTL_MS,
+} from "@/lib/clan-event";
 import { checkRateLimit, clientIp } from "@/lib/rate-limit";
 
 /* Fruit Storm! — bulut backend (cloud save + liderlik + klan)
@@ -65,6 +68,48 @@ const publicUser = (p: { email: string | null; name: string; avatar: number }) =
   avatar: p.avatar,
 });
 
+type WeekPlayer = { weekKey: number; weekStars: number };
+const starsThisWeek = (p: WeekPlayer, week: number) => (p.weekKey === week ? p.weekStars : 0);
+const clanStars = (players: WeekPlayer[], week: number) => players.reduce((a, p) => a + starsThisWeek(p, week), 0);
+
+/** Can istekleri + haftalık etkinlik. Yeni tablolar henüz kurulmadıysa null döner, klan yine çalışır. */
+async function clanExtras(clanId: string, meId: string, players: (WeekPlayer & { id: string })[]) {
+  try {
+    const now = Date.now(), week = weekOf(now);
+    const [asks, mine, claim] = await Promise.all([
+      db.lifeRequest.findMany({
+        where: { clanId, playerId: { not: meId }, createdAt: { gt: new Date(now - LIFE_ASK_TTL_MS) }, player: { clanId } },
+        orderBy: { createdAt: "asc" },
+        include: { player: { select: { name: true, avatar: true } }, gifts: { select: { playerId: true } } },
+      }),
+      db.lifeRequest.findUnique({ where: { playerId: meId }, include: { _count: { select: { gifts: true } } } }),
+      db.clanEventClaim.findUnique({ where: { playerId_week: { playerId: meId, week } } }),
+    ]);
+    const me = players.find((p) => p.id === meId);
+    return {
+      asks: asks
+        .filter((a) => a.gifts.length < LIFE_ASK_MAX && !a.gifts.some((g) => g.playerId === meId))
+        .map((a) => ({ id: a.playerId, name: a.player.name, av: a.player.avatar, got: a.gifts.length, max: LIFE_ASK_MAX })),
+      life: {
+        got: mine ? mine._count.gifts : 0,
+        ready: mine ? mine._count.gifts - mine.taken : 0,
+        max: LIFE_ASK_MAX,
+        waitMs: askWaitMs(mine ? mine.createdAt.getTime() : null, now),
+      },
+      event: {
+        stars: clanStars(players, week),
+        goals: eventGoals(players.length),
+        mine: me ? starsThisWeek(me, week) : 0,
+        need: EVENT_MIN_STARS,
+        claimed: claim ? claim.tier : 0,
+      },
+    };
+  } catch (e) {
+    console.error("clanExtras", e);
+    return null;
+  }
+}
+
 const clanPayload = async (clanId: string, meId: string) => {
   const clan = await db.clan.findUnique({
     where: { id: clanId },
@@ -84,6 +129,7 @@ const clanPayload = async (clanId: string, meId: string) => {
     chat: clan.chat
       .reverse()
       .map((c) => ({ n: c.n, m: c.m, ts: c.ts.getTime() })),
+    ...(await clanExtras(clanId, meId, clan.players)),
   };
 };
 
@@ -344,6 +390,79 @@ export async function POST(
           });
         const payload = await clanPayload(p.clanId, p.id);
         return NextResponse.json({ ok: true, clan: payload });
+      }
+
+      /* klandan can iste: oyuncu başına tek istek, 4 saatte bir yenilenir */
+      if (action === "askLife") {
+        const clanId = p.clanId;
+        if (!clanId) return NextResponse.json({ ok: false, error: "noClan" });
+        const ok = await db.$transaction(async (tx) => {
+          // aynı anda gelen iki istek sıraya girsin
+          await tx.$queryRaw`SELECT "id" FROM "Player" WHERE "id" = ${p.id} FOR UPDATE`;
+          const old = await tx.lifeRequest.findUnique({
+            where: { playerId: p.id },
+            include: { _count: { select: { gifts: true } } },
+          });
+          // teslim alınmamış can varken istek yenilenmez, yoksa o canlar silinirdi
+          if (old && (askWaitMs(old.createdAt.getTime(), Date.now()) > 0 || old._count.gifts > old.taken)) return false;
+          if (old) await tx.lifeRequest.delete({ where: { playerId: p.id } });
+          await tx.lifeRequest.create({ data: { playerId: p.id, clanId } });
+          return true;
+        });
+        if (!ok) return NextResponse.json({ ok: false, error: "askWait" });
+        return NextResponse.json({ ok: true, clan: await clanPayload(clanId, p.id) });
+      }
+
+      /* klan arkadaşına can gönder: bir isteğe bir kez */
+      if (action === "giveLife") {
+        const clanId = p.clanId, to = String(b.id || "");
+        if (!clanId) return NextResponse.json({ ok: false, error: "noClan" });
+        const given = await db.$transaction(async (tx) => {
+          await tx.$queryRaw`SELECT "playerId" FROM "LifeRequest" WHERE "playerId" = ${to} FOR UPDATE`;
+          const ask = await tx.lifeRequest.findFirst({
+            where: { playerId: to, clanId, createdAt: { gt: new Date(Date.now() - LIFE_ASK_TTL_MS) }, player: { clanId } },
+            include: { gifts: { select: { playerId: true } } },
+          });
+          if (!ask || to === p.id || ask.gifts.length >= LIFE_ASK_MAX || ask.gifts.some((g) => g.playerId === p.id)) return false;
+          await tx.lifeGift.create({ data: { requestId: to, playerId: p.id } });
+          return true;
+        });
+        return NextResponse.json({ ok: true, given, clan: await clanPayload(clanId, p.id) });
+      }
+
+      /* gelen canları teslim al. max: cihazda boş olan can sayısı; sığmayanlar sunucuda bekler */
+      if (action === "takeLife") {
+        const mine = await db.lifeRequest.findUnique({
+          where: { playerId: p.id },
+          include: { _count: { select: { gifts: true } } },
+        });
+        const room = Math.min(LIFE_ASK_MAX, Math.max(0, Math.floor(Number(b.max)) || 0));
+        const n = mine ? Math.min(room, mine._count.gifts - mine.taken) : 0;
+        if (!mine || n <= 0) return NextResponse.json({ ok: true, lives: 0 });
+        // taken koşulu: iki cihaz aynı canı iki kez alamaz
+        const done = await db.lifeRequest.updateMany({
+          where: { playerId: p.id, createdAt: mine.createdAt, taken: mine.taken },
+          data: { taken: mine.taken + n },
+        });
+        return NextResponse.json({ ok: true, lives: done.count ? n : 0 });
+      }
+
+      /* haftalık klan etkinliğinin açılan ödülleri */
+      if (action === "claimEvent") {
+        const clanId = p.clanId;
+        if (!clanId) return NextResponse.json({ ok: false, error: "noClan" });
+        const week = weekOf(Date.now());
+        if (starsThisWeek(p, week) < EVENT_MIN_STARS) return NextResponse.json({ ok: false, error: "evNeed" });
+        const players = await db.player.findMany({ where: { clanId }, select: { weekKey: true, weekStars: true } });
+        const tier = eventTier(clanStars(players, week), players.length);
+        const key = { playerId_week: { playerId: p.id, week } };
+        const from = await db.$transaction(async (tx) => {
+          await tx.$queryRaw`SELECT "id" FROM "Player" WHERE "id" = ${p.id} FOR UPDATE`;
+          const old = (await tx.clanEventClaim.findUnique({ where: key }))?.tier ?? 0;
+          if (tier > old) await tx.clanEventClaim.upsert({ where: key, create: { playerId: p.id, week, tier }, update: { tier } });
+          return old;
+        });
+        return NextResponse.json({ ok: true, from, to: Math.max(from, tier), clan: await clanPayload(clanId, p.id) });
       }
 
       if (action === "info") {
