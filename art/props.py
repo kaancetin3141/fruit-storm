@@ -88,6 +88,29 @@ def choco():
         for z in (-.47, .47):
             box((.82, .35, .82), (x, -.2, z), m, .13, 6)
             s = puffy(star_pts(4, .24, .10, 90), .1, .035, mat('#7a3d1e', rough=.2, coat=.8), (x, -.38, z))
+def crate():
+    """Renkli kasa: ortadaki açık pencereye oyun meyveyi çizer."""
+    w = mat('#c47a34', noise='#dd9a4e', nscale=3, stretch=(1, 3, 9), rough=.45, coat=.35, bump=.35, bscale=8); d = mat('#8e4f1e', noise='#a8642a', nscale=3, stretch=(9, 3, 1), rough=.5, coat=.3, bump=.35, bscale=8)
+    box((1.8, .3, 1.8), (0, .3, 0), mat('#5d3212', rough=.7), .06)
+    for x in (-.55, 0, .55): box((.5, .2, 1.7), (x, .1, 0), mat('#f0d3a4', noise='#e2bd84', nscale=3, stretch=(9, 3, 1), rough=.6, bump=.3, bscale=8), .05)
+    for s in (1, -1):
+        box((2.0, .5, .36), (0, -.1, s * .82), w, .09); box((.36, .46, 1.36), (s * .82, -.08, 0), d, .08)
+        for x in (-.84, .84): cyl(.085, .12, (x, -.36, s * .84), steel('#ffd98a'), .03, (R(90), 0, 0), 24)
+def acorn():
+    n = mat('#c9742a', noise='#a4541a', nscale=2, stretch=(3, 3, .6), rough=.22, coat=1, sss=.1)
+    c = mat('#6d4526', noise='#8d6238', nscale=5, rough=.7, bump=.9, bscale=9, voronoi=True); o = []
+    o.append(lathe([(.001, -1.22), (.05, -1.12), (.30, -.95), (.62, -.55), (.76, -.05), (.74, .30), (.60, .42)], n))
+    o.append(lathe([(.70, .10), (.93, .16), (.98, .34), (.86, .60), (.55, .80), (.20, .88), (.001, .89)], c))
+    o.append(sweep([(0, 0, .82), (.03, 0, 1.05), (.16, 0, 1.28)], [.10, .085, .11], c))
+    l = puffy([(.12, 1.0), (.42, 1.30), (.86, 1.36), (1.14, 1.12), (.82, .94), (.42, .88)], .14, .05, gloss('#4fb52a'), (0, -.12, 0), smooth_pts=True); o.append(l)
+    join_parent(o, rot=(R(6), R(14), 0))
+def basket():
+    b = mat('#d99a4a', noise='#b87530', nscale=3, stretch=(9, 9, 2), rough=.55, coat=.3, bump=.4, bscale=10); o = []
+    o.append(lathe([(.001, -.62), (.72, -.62), (.80, -.50), (.98, .20), (.94, .22), (.72, -.44), (.001, -.46)], b))
+    for i, z in enumerate((-.48, -.27, -.06, .15)): o.append(torus(.83 + .062 * i, .085, (0, 0, z), b))
+    for k in range(22): a = TAU * k / 22; o.append(sweep([(.84 * math.cos(a), .84 * math.sin(a), -.58), (.94 * math.cos(a), .94 * math.sin(a), -.15), (1.04 * math.cos(a), 1.04 * math.sin(a), .24)], [.055] * 3, mat('#a8642a', rough=.5, coat=.3), 8, 10))
+    o.append(torus(1.03, .10, (0, 0, .26), mat('#e8123c', rough=.25, coat=1)))
+    join_parent(o, rot=(R(14), 0, 0))
 def chest():
     w = mat('#8a4a1c', noise='#b8692c', nscale=3, stretch=(1, 3, 9), rough=.45, coat=.3, bump=.35, bscale=8); g = gold(); o = []
     o.append(box((2.0, 1.2, .95), (0, 0, -.5), w, .07))
@@ -272,9 +295,9 @@ def gem():
     f.append(tuple(range(9, 17))); o = mesh(v, f, mat('#18b8ff', rough=.03, coat=1, metal=.25, noise='#7be0ff', nscale=1.2), False); fixn(o); o.rotation_euler = (R(12), 0, R(10))
 
 
-SPEC = dict(sp_h=rocket_h, sp_v=rocket_v, sp_b=bomb, sp_r=discoball, stone2=stone2, stone1=stone1, ice1=ice1, ice2=ice2, choco=choco, chest=chest, boss=boss, honey1=honey1, honey2=honey2)
-ICON = {k: globals()[k] for k in 'coin heart star crown bolt flame shield gift trophy medal hammer shuffle clock fish bulb cart clipboard tree people wheel castle calendar honeyjar target dice boom sparkle hand house gem'.split()}
-FLAT = {'stone2', 'stone1', 'ice1', 'ice2', 'choco', 'honey1', 'honey2'}
+SPEC = dict(sp_h=rocket_h, sp_v=rocket_v, sp_b=bomb, sp_r=discoball, stone2=stone2, stone1=stone1, ice1=ice1, ice2=ice2, choco=choco, chest=chest, boss=boss, honey1=honey1, honey2=honey2, crate=crate, acorn=acorn)
+ICON = {k: globals()[k] for k in 'coin heart star crown bolt flame shield gift trophy medal hammer shuffle clock fish bulb cart clipboard tree people wheel castle calendar honeyjar target dice boom sparkle hand house gem basket'.split()}
+FLAT = {'stone2', 'stone1', 'ice1', 'ice2', 'choco', 'honey1', 'honey2', 'crate'}
 if __name__ == '__main__':
     out = sys.argv[1]; A = {**SPEC, **ICON}
     for k in sys.argv[2:] or A:

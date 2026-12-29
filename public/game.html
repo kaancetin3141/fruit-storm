@@ -2039,6 +2039,16 @@ Object.keys(I).forEach(l=>{
   Object.assign(I[l],CLANCTA_I18N[l]||CLANCTA_I18N.en);
   Object.assign(I[l],AD_I18N[l]||AD_I18N.en);});
 /* Galibiyet serisi + Ödül Yolu — 8 dil ({n} sayıyla değişir) */
+const ACORN_I18N={ // palamut bölümleri ve renkli kasa
+  tr:{acorn:'Palamut',condDrop:'Palamutları en alt sıraya indir',tutDrop:'[[basket]] Altındaki meyveleri patlat, palamut sepete düşsün!',tutCrate:'[[clipboard]] Renkli kasa: yanında üzerindeki meyveyi eşleştir, kasa açılsın!'},
+  en:{acorn:'Acorn',condDrop:'Bring the acorns down to the bottom row',tutDrop:'[[basket]] Clear the fruit below and drop the acorn into the basket!',tutCrate:'[[clipboard]] Fruit crate: match the pictured fruit next to it to open it!'},
+  de:{acorn:'Eichel',condDrop:'Bring die Eicheln in die unterste Reihe',tutDrop:'[[basket]] Räume die Früchte darunter weg und lass die Eichel in den Korb fallen!',tutCrate:'[[clipboard]] Obstkiste: Kombiniere daneben die abgebildete Frucht, um sie zu öffnen!'},
+  es:{acorn:'Bellota',condDrop:'Baja las bellotas a la última fila',tutDrop:'[[basket]] ¡Elimina la fruta de abajo y deja caer la bellota en la cesta!',tutCrate:'[[clipboard]] Caja de fruta: ¡combina al lado la fruta del dibujo para abrirla!'},
+  fr:{acorn:'Gland',condDrop:'Fais descendre les glands sur la dernière ligne',tutDrop:'[[basket]] Élimine les fruits en dessous et fais tomber le gland dans le panier !',tutCrate:'[[clipboard]] Caisse de fruits : associe à côté le fruit dessiné pour l\u2019ouvrir !'},
+  it:{acorn:'Ghianda',condDrop:'Porta le ghiande nell\u2019ultima riga',tutDrop:'[[basket]] Elimina la frutta sotto e fai cadere la ghianda nel cesto!',tutCrate:'[[clipboard]] Cassa di frutta: abbina accanto il frutto raffigurato per aprirla!'},
+  pt:{acorn:'Bolota',condDrop:'Leve as bolotas até a última linha',tutDrop:'[[basket]] Elimine as frutas de baixo e deixe a bolota cair na cesta!',tutCrate:'[[clipboard]] Caixa de fruta: combine ao lado a fruta do desenho para abri-la!'},
+  ru:{acorn:'Жёлудь',condDrop:'Опустите жёлуди в нижний ряд',tutDrop:'[[basket]] Уберите фрукты снизу, и жёлудь упадёт в корзину!',tutCrate:'[[clipboard]] Ящик: соберите рядом нарисованный фрукт, чтобы открыть его!'}};
+Object.keys(I).forEach(l=>Object.assign(I[l],ACORN_I18N[l]||ACORN_I18N.en));
 const STREAK_I18N={
   tr:{path:'Ödül Yolu',pathSub:'Bölüm kazan, yıldızlarınla yolda ilerle!',pathNext:'Sıradaki ödüle {n} yıldız',pathEnd:'Yol tamam!',pathLeft:'{n} gün kaldı',pathAll:'HEPSİNİ AL',pathAuto:'Geçen ayki ödüllerin eklendi',ws:'Galibiyet serisi: {n}',wsSub:'Yeni bölümleri arka arkaya kazan, güçlerle başla',wsKeep:'Devam edersen {n} serin korunur',wsQuit:'Çıkarsan {n} serin bozulur',wsLost:'Galibiyet serisi bitti'},
   en:{path:'Reward Path',pathSub:'Win levels and move along with your stars!',pathNext:'{n} stars to next reward',pathEnd:'Path complete!',pathLeft:'{n} days left',pathAll:'CLAIM ALL',pathAuto:"Last month's rewards were added",ws:'Win streak: {n}',wsSub:'Win new levels in a row to start with power-ups',wsKeep:'Continue to keep your streak of {n}',wsQuit:'Leaving ends your streak of {n}',wsLost:'Win streak ended'},
@@ -2569,6 +2579,7 @@ function resolveThemeId(){
   if(raw==='seasonal')return seasonalThemeId()||'default';
   return raw==='realistic'?'default':raw;} // eski 'realistic' teması artık varsayılan tema
 function fruitName(type){
+  if(type===-6)return t('acorn');
   const nm=THEME_NAMES[resolveThemeId()];
   const lg=Save.data.settings.lang||'tr';
   return (nm&&nm[lg]&&nm[lg][type])||FRUITS[type].name;}
@@ -2609,7 +2620,7 @@ function updateSeasonBadge(forceHide){
 let EXT_SPECIALS={h:null,v:null,b:null,r:null};
 const EXT_BLK={};
 const SP_FILES={h:'sp_h',v:'sp_v',b:'sp_b',r:'sp_r'};
-const BLK_FILES=['stone1','stone2','ice1','ice2','choco','chest','boss','honey1','honey2'];
+const BLK_FILES=['stone1','stone2','ice1','ice2','choco','chest','boss','honey1','honey2','crate','acorn'];
 const MS=256; // ana sprite çözünürlüğü (çizimler 128 birimlik koordinat kullanır)
 function imgCanvas(img,fill){
   const cn=document.createElement('canvas');cn.width=cn.height=MS;
@@ -2785,7 +2796,7 @@ function makeSprite(fn,size){
   fn(m.getContext('2d'));
   const o=document.createElement('canvas');o.width=o.height=size;
   o.getContext('2d').drawImage(m,0,0,size,size);return o;}
-let SPR=[],RBS=null,BICONS=[],STONE_SPR=[],LOCK_SPR=[],BON_SPR=null,CHOCO_SPR=null,CHEST_SPR=null,BOSS_SPR=null,HONEY_SPR=null;
+let SPR=[],RBS=null,BICONS=[],STONE_SPR=[],LOCK_SPR=[],BON_SPR=null,CHOCO_SPR=null,CHEST_SPR=null,BOSS_SPR=null,HONEY_SPR=null,CRATE_SPR=null,ACORN_SPR=null;
 // Cached 128x128 master sprites (built once, scaled to any size on demand)
 let MASTER_SPR=null;
 function buildMasterSprites(){
@@ -2808,6 +2819,8 @@ function buildMasterSprites(){
   MASTER_SPR._choco=blk('choco',drawChocoTile);
   MASTER_SPR._chest=blk('chest',drawChestTile);
   MASTER_SPR._boss=blk('boss',drawBossTile);
+  MASTER_SPR._crate=blk('crate',c=>{c.fillStyle='#B8692C';rr(c,6,6,116,116,14);c.fill();c.fillStyle='#F0D3A4';rr(c,26,26,76,76,8);c.fill();});
+  MASTER_SPR._acorn=blk('acorn',c=>{c.fillStyle='#C9742A';c.beginPath();c.ellipse(64,76,34,42,0,0,TAU);c.fill();c.fillStyle='#6D4526';c.beginPath();c.ellipse(64,44,44,24,0,0,TAU);c.fill();});
   MASTER_SPR._honey=[raw('honey2',c=>drawHoneyTile(c,2)),raw('honey1',c=>drawHoneyTile(c,1))];}
 function rim(src){ // koyu yumuşak kontur: 3B görsel zeminden ayrışır, kendi ışığı korunur
   const m=document.createElement('canvas');m.width=m.height=MS;const c=m.getContext('2d');
@@ -2848,6 +2861,8 @@ function buildFruitSprites(size){
   CHOCO_SPR=scaled(MASTER_SPR._choco);
   CHEST_SPR=scaled(MASTER_SPR._chest);
   BOSS_SPR=scaled(MASTER_SPR._boss);
+  CRATE_SPR=scaled(MASTER_SPR._crate);
+  ACORN_SPR=scaled(MASTER_SPR._acorn);
   HONEY_SPR=[scaled(MASTER_SPR._honey[0]),scaled(MASTER_SPR._honey[1])];}
 function buildIcons(){BICONS=FRUITS.map((f,i)=>fruitBase(i));}
 function refreshAllSprites(){
@@ -2860,7 +2875,7 @@ function refreshAllSprites(){
   updateProfileUI();}
 function iconEl(type,size){
   const o=document.createElement('canvas');o.width=o.height=size;
-  o.getContext('2d').drawImage(BICONS[type],0,0,size,size);return o;}
+  o.getContext('2d').drawImage(type===-6?MASTER_SPR._acorn:BICONS[type],0,0,size,size);return o;}
 function jellyIcon(size){
   const o=document.createElement('canvas');o.width=o.height=size;
   const c=o.getContext('2d'),s=size/128;
@@ -2929,6 +2944,8 @@ function newTile(type,special){
 const cellPx=c=>ox+c*S+S/2,cellPy=r=>oy+r*S+S/2;
 function allTiles(){const o=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(board[r]&&board[r][c])o.push(board[r][c]);return o;}
 function snapAll(){allTiles().forEach(tl=>{tl.px=cellPx(tl.c);tl.py=cellPy(tl.r);});}
+// taş türleri: -2 taş, -3 çikolata, -4 sandık, -5 boss, -6 palamut (düşer, patlamaz), -7 renkli kasa (tl.want meyvesiyle açılır)
+const isFixed=tl=>!!tl&&tl.type<0&&tl.type!==-6&&tl.special!=='rainbow'; // yerçekiminden etkilenmeyen engel
 function isBlocked(tl){return!tl||(tl.type<0&&tl.special!=='rainbow')||tl.locked>0;}
 function tween(obj,to,dur,ease,delay){
   return new Promise(res=>tweens.push({obj:obj,to:to,from:null,dur:Math.max(1,dur),t:-(delay||0),ease:ease||easeOutQuad,res:res}));}
@@ -3181,6 +3198,19 @@ function hitChoco(r,c){
   questAdd('qChoco',1);
   Save.data.stats.chocoEaten=(Save.data.stats.chocoEaten||0)+1;
   checkAchievements();}
+function hitCrate(r,c){ // kasa açılır, içindeki meyve tahtada kalır
+  const tl=board[r][c];
+  if(!tl||tl.type!==-7)return;
+  tl.type=tl.want;tl.flash=1;tl.scale=.6;tween(tl,{scale:1},260,easeOutBack);
+  addScore(80);floatText(tl.px,tl.py,'80');Sfx.crack();vibrate(20);
+  chunks(tl.px,tl.py,CRATE_SPR,9);debris(tl.px,tl.py,'#B8692C');}
+function dropAcorn(tl){ // en alta inen palamut sepete girer
+  board[tl.r][tl.c]=null;
+  got[-6]=(got[-6]||0)+1;
+  addScore(400);floatText(tl.px,tl.py-S*.4,'[[basket]] 400');
+  Sfx.coin();Sfx.sparkle();vibrate(25);
+  parts.push({kind:'shock',x:tl.px,y:tl.py,life:0,max:380});
+  updateMissionUI();}
 function hitChest(r,c){
   const tl=board[r][c];
   if(!tl||tl.type!==-4)return;
@@ -3289,6 +3319,8 @@ async function explodeCells(seedCells,combo,exclude,fast){
     if(tl.type===-3){hitChoco(r,c);continue;}
     if(tl.type===-4){hitChest(r,c);continue;}
     if(tl.type===-5){hitBoss(r,c,3);continue;}
+    if(tl.type===-7){hitCrate(r,c);continue;}
+    if(tl.type===-6)continue;
     if(tl.locked>0){hitLock(r,c,true);if(tl.locked>0)continue;}
     destroyed.add(r*COLS+c);
     if(tl.special==='lineH'){for(let cc=0;cc<COLS;cc++)push(r,cc);fx.push({kind:'rocket',dir:'h',x:tl.px,y:tl.py,d:0,max:440});fx.push({kind:'ray',dir:'h',pos:tl.py});Sfx.zap();}
@@ -3303,7 +3335,7 @@ async function explodeCells(seedCells,combo,exclude,fast){
       fx.push({kind:'shock',x:tl.px,y:tl.py});}}
   const splashed=new Set();
   destroyed.forEach(k=>{
-    const r=(k/COLS)|0,c=k%COLS;
+    const r=(k/COLS)|0,c=k%COLS,src=board[r][c];
     [[1,0],[-1,0],[0,1],[0,-1]].forEach(d=>{
       const r2=r+d[0],c2=c+d[1];
       if(r2<0||r2>=ROWS||c2<0||c2>=COLS)return;
@@ -3314,6 +3346,7 @@ async function explodeCells(seedCells,combo,exclude,fast){
       else if(nb.type===-3){splashed.add(kk);hitChoco(r2,c2);}
       else if(nb.type===-4){splashed.add(kk);hitChest(r2,c2);}
       else if(nb.type===-5){splashed.add(kk);hitBoss(r2,c2,1);}
+      else if(nb.type===-7){if(src&&src.type===nb.want){splashed.add(kk);hitCrate(r2,c2);}}
       else if(nb.locked>0){splashed.add(kk);hitLock(r2,c2,false);}});});
   const mult=1+(combo-1)*.5;
   let gained=0,baseSum=0;const pops=[];
@@ -3377,9 +3410,9 @@ async function settleBoard(tok){
   for(let c=0;c<COLS;c++){
     let bottom=ROWS-1;
     while(bottom>=0){
-      if(board[bottom][c]&&board[bottom][c].type<0){bottom--;continue;}
+      if(isFixed(board[bottom][c])){bottom--;continue;}
       let top=bottom;
-      while(top>=0&&!(board[top][c]&&board[top][c].type<0))top--;
+      while(top>=0&&!isFixed(board[top][c]))top--;
       let write=bottom;
       for(let r=bottom;r>top;r--){
         const tl=board[r][c];
@@ -3403,7 +3436,9 @@ async function settleBoard(tok){
           anims.push(tween(tl,{scale:1,alpha:1},240,easeOutBack,(write-r)*45).then(()=>{tl.squash=1;tween(tl,{squash:0},320,easeOutElastic);}));}}
       bottom=top-1;}}
   if(anims.length)await Promise.all(anims);
-  if(tok!==undefined&&tok!==runToken)throw{stale:true};}
+  if(tok!==undefined&&tok!==runToken)throw{stale:true};
+  const out=board[ROWS-1].filter(tl=>tl&&tl.type===-6);
+  if(out.length){out.forEach(dropAcorn);await sleep(120);await settleBoard(tok);}}
 let curCombo=0,comboHudTimer=0,hopT=2000;
 function updateComboHud(n){
   curCombo=n;
@@ -3548,7 +3583,8 @@ async function trySwap(r1,c1,r2,c2){
   if(!a||!b)return;
   // Gökkuşağı şekeri (type=-1) takas edilebilir — engel taşları (taş/çikolata/sandık) hariç (v53 fix)
   const swappable=t=>t.special==='rainbow'||t.type>=0;
-  if(!swappable(a)||!swappable(b)){Sfx.bad();shake(2,120);return;}
+  const acornSwap=(x,y)=>x.type===-6&&y.type>=0; // palamut meyveyle yer değiştirebilir, eşleşme şartıyla
+  if(!(acornSwap(a,b)||acornSwap(b,a))&&(!swappable(a)||!swappable(b))){Sfx.bad();shake(2,120);return;}
   if(a.locked>0||b.locked>0){Sfx.bad();shake(2,120);return;}
   busy=true;sel=null;hintMove=null;idleT=0;
   const tok=runToken;
@@ -3626,6 +3662,7 @@ function bestMove(){
   // Görev toplama haritası (önceliklendirme için)
   const collectMap=new Map();
   if(curLevel&&curLevel.collect)curLevel.collect.forEach(cl=>collectMap.set(cl.type,cl));
+  const acorns={};allTiles().forEach(tl=>{if(tl.type===-6)acorns[tl.c]=tl.r;});
   const tryP=(r1,c1,r2,c2)=>{
     const a=board[r1][c1],b=board[r2][c2];
     if(!a||!b||isBlocked(a)||isBlocked(b))return;
@@ -3655,7 +3692,8 @@ function bestMove(){
         // Komşu buz/taş kırma fırsatı
         for(const d of[[1,0],[-1,0],[0,1],[0,-1]]){
           const nb=board[cc[0]+d[0]]&&board[cc[0]+d[0]][cc[1]+d[1]];
-          if(nb&&(nb.type===-2||nb.locked>0)){v+=14;break;}}
+          if(nb&&(nb.type===-2||nb.locked>0||(nb.type===-7&&tl&&nb.want===tl.type))){v+=14;break;}}
+        if(acorns[cc[1]]!==undefined&&cc[0]>acorns[cc[1]])v+=30; // palamutun altını boşalt
         // Komşu özel şekerle birleşme potansiyeli (daha büyük patlama)
         for(const d of[[1,0],[-1,0],[0,1],[0,-1]]){
           const nb=board[cc[0]+d[0]]&&board[cc[0]+d[0]][cc[1]+d[1]];
@@ -3696,6 +3734,7 @@ function getLevel(n){
   if(n>=3){
     const m=n%4;
     if(m===2)mode='time';
+    else if(n>=17&&n%8===1)mode='drop'; // 17, 25, 33… palamut indirme
     else if(m===1&&n>=4)mode='collect1';
     else if(m===0&&n>=8)mode='jelly';
     else if(m===3&&n>=15)mode='collect2';}
@@ -3705,7 +3744,7 @@ function getLevel(n){
   if(n<=4)movesN=9+n;
   else movesN=Math.max(15,22-((n/3)|0))-(diff==='hard'?2:diff==='epic'?4:0)+((rng()*3)|0);
   const base=Math.round((n<=4?800+n*500:700+n*380+Math.pow(n,1.4)*60)*mult);
-  const L={n:n,kinds:kinds,moves:movesN,mode:mode,diff:diff,collect:[],stones:[],locked:[],choco:[],chests:[],jellyCells:[],honey:[],time:0};
+  const L={n:n,kinds:kinds,moves:movesN,mode:mode,diff:diff,collect:[],stones:[],locked:[],choco:[],chests:[],jellyCells:[],honey:[],crates:[],acorns:[],time:0};
   if(mode==='boss'){ // boss yapılandırması — engel dalları atlanır
     const bhp=Math.round(10+n*.7);
     L.boss={hp:bhp,maxHp:bhp,atkEvery:(diff==='epic'?2:3),r:1,c:3};}
@@ -3716,6 +3755,12 @@ function getLevel(n){
   else if(mode==='jelly'){L.target=Math.round(base*.5);L.t2=Math.round(base*.85);L.t3=Math.round(base*1.25);}
   else{L.target=Math.round(base*.7);L.t2=Math.round(base*1.05);L.t3=Math.round(base*1.5);}
   if(mode==='collect1')L.collect=[{type:(rng()*kinds)|0,need:Math.max(6,Math.round((10+Math.min(30,n*2))*.82*(n<=6?.6:1)))}];
+  if(mode==='drop'){
+    const cnt=n<49?2:3,pool=[0,1,2,3,4,5,6,7];
+    L.acorns=[];
+    for(let i=0;i<cnt;i++)L.acorns.push(pool.splice((rng()*pool.length)|0,1)[0]);
+    L.kinds=5;L.moves=23+(cnt-2)*6; // palamut beş sıra iner: daha az meyve türü, daha çok hamle
+    L.collect=[{type:-6,need:cnt}];}
   if(mode==='collect2'){
     const a=(rng()*kinds)|0,b2=(a+1+((rng()*(kinds-1))|0))%kinds;
     // İki meyve siparişi — v5.6 kolaylaştırma: meyve başına yük ~%55'e indirildi
@@ -3780,6 +3825,22 @@ function getLevel(n){
       used.add(r*COLS+c);
       L.honey.push([r,c,(rng()*2)<.5?2:1]);
       cnt--;}}
+  if(n>=22&&n%3===1){ // renkli kasa
+    const used=new Set([...L.stones,...L.locked,...L.jellyCells,...L.choco,...L.chests,...L.honey].map(x=>x[0]*COLS+x[1]));
+    let cnt=Math.min(5,2+(((n-22)/9)|0)),guard=0;
+    L.moves+=cnt>>1; // kasa hamle ister, karşılığı verilir
+    while(cnt>0&&guard++<80){
+      const r=1+((rng()*(ROWS-2))|0),c=(rng()*COLS)|0;
+      if(used.has(r*COLS+c))continue;
+      used.add(r*COLS+c);
+      const cl=L.collect[cnt%Math.max(1,L.collect.length)];
+      L.crates.push([r,c,cl&&cl.type>=0?cl.type:(rng()*L.kinds)|0]); // toplama görevinde kasa görev meyvesini saklar
+      cnt--;}}
+  if(mode==='drop'){ // palamut sütunlarının altı açık kalsın
+    const open=x=>!L.acorns.includes(x[1]);
+    L.locked=L.locked.filter(open);
+    L.choco=[]; // yayılan çikolata çıkış sırasını kapatır
+    ['stones','chests','crates'].forEach(k=>{L[k]=L[k].filter(open);});}
   return L;}
 function assignBonuses(){
   if(!curLevel||curLevel.mode!=='time'&&curLevel.mode!=='timeatk')return;
@@ -4130,6 +4191,13 @@ function startLevel(n){
       const ch=newTile(-4);ch.r=s[0];ch.c=s[1];
       ch.px=cellPx(s[1]);ch.py=cellPy(s[0]);ch.scale=0;
       board[s[0]][s[1]]=ch;}});
+  curLevel.crates.forEach(s=>{
+    const cr=newTile(-7);cr.want=s[2];cr.r=s[0];cr.c=s[1];
+    cr.px=cellPx(s[1]);cr.py=cellPy(s[0]);cr.scale=0;
+    board[s[0]][s[1]]=cr;});
+  curLevel.acorns.forEach(c=>{
+    const ac=newTile(-6);ac.c=c;ac.px=cellPx(c);ac.r=2;ac.py=cellPy(2);ac.scale=0;
+    board[2][c]=ac;});
   curLevel.honey.forEach(h=>{ // bal kaplaması — normal meyvenin üstüne biner (Task 57)
     if(board[h[0]]&&board[h[0]][h[1]]&&board[h[0]][h[1]].type>=0&&!jelly[h[0]][h[1]]&&!honeyMap[h[0]*COLS+h[1]]){
       honeyMap[h[0]*COLS+h[1]]=h[2];honeyLeft++;}});
@@ -4192,7 +4260,7 @@ function showPreLevel(){
   }else if(curLevel.mode==='jelly'){
     pg.appendChild(preGoalRow(jellyIcon(44),t('condJelly')));
   }else if(curLevel.collect.length){
-    curLevel.collect.forEach(cl=>pg.appendChild(preGoalRow(iconEl(cl.type,44),fruitName(cl.type),'×'+cl.need)));
+    curLevel.collect.forEach(cl=>pg.appendChild(preGoalRow(iconEl(cl.type,44),curLevel.mode==='drop'?t('condDrop'):fruitName(cl.type),'×'+cl.need)));
   }else{
     const row=document.createElement('div');row.className='pre-stars';
     [curLevel.target,curLevel.t2,curLevel.t3].forEach((tv,i)=>{
@@ -4228,6 +4296,8 @@ function beginLevel(){
   if(curLevel.choco.length&&!Save.data.tut.choco){Save.data.tut.choco=1;Save.write();setTimeout(()=>toast(t('tutChoco'),3400),3000);}
   if(curLevel.chests.length&&!Save.data.tut.chest){Save.data.tut.chest=1;Save.write();setTimeout(()=>toast(t('tutChest'),3400),3400);}
   if(curLevel.honey&&curLevel.honey.length&&!Save.data.tut.honey){Save.data.tut.honey=1;Save.write();setTimeout(()=>toast(t('tutHoney'),3400),3800);}
+  if(curLevel.mode==='drop'&&!Save.data.tut.drop){Save.data.tut.drop=1;Save.write();setTimeout(()=>toast(t('tutDrop'),3600),2600);}
+  if(curLevel.crates.length&&!Save.data.tut.crate){Save.data.tut.crate=1;Save.write();setTimeout(()=>toast(t('tutCrate'),3600),3800);}
   if(curLevel.mode==='boss'&&!Save.data.tut.boss){Save.data.tut.boss=1;Save.write();setTimeout(()=>toast(t('tutBoss'),3600),2800);}
   if(lv===1&&!Save.data.seenTut){Save.data.seenTut=true;Save.write();}
   // İlk 4 bölüm interaktif eğitim
@@ -4250,6 +4320,7 @@ function playHammerSwing(r,c){
 async function hammerHit(r,c){
   if(r<0||r>=ROWS||c<0||c>=COLS)return;
   const tl=board[r][c];
+  if(tl&&tl.type===-6){Sfx.bad();shake(2,120);return;} // palamut kırılmaz, çekiç harcanmaz
   if(!tl){jellyDec(r,c);hitHoney(r,c);hammerMode=false;$('#bHammer').classList.remove('active');return;}
   Save.data.items.hammer=Math.max(0,(Save.data.items.hammer||0)-1);
   Save.write();updateBoostBar();
@@ -4262,13 +4333,13 @@ async function hammerHit(r,c){
   const tok=runToken;
   if(tl.type===-2)hitStone(r,c);
   else if(tl.type===-5)hitBoss(r,c,3);
-  else if(tl.type===-4){hitChest(r,c);await settleBoard(tok);await resolveBoard(null,tok);}
-  else if(tl.type===-3){hitChoco(r,c);await settleBoard(tok);await resolveBoard(null,tok);}
+  else if(tl.type===-4)hitChest(r,c);
+  else if(tl.type===-3)hitChoco(r,c);
+  else if(tl.type===-7)hitCrate(r,c);
   else if(tl.locked>0)hitLock(r,c,true);
-  else{
-    await explodeCells([{r:r,c:c}],1);
-    await settleBoard(tok);
-    await resolveBoard(null,tok);}
+  else await explodeCells([{r:r,c:c}],1);
+  await settleBoard(tok);
+  await resolveBoard(null,tok);
   shake(4,180);vibrate(25);
   if(levelWon()&&!finished){finished=true;await finishWin();return;}
   if(!findAnyMove())await shuffleBoard();
@@ -4336,6 +4407,8 @@ async function fishHit(r,c){
     else if(tl.type===-5)hitBoss(tg.r,tg.c,3);
     else if(tl.type===-4)hitChest(tg.r,tg.c);
     else if(tl.type===-3)hitChoco(tg.r,tg.c);
+    else if(tl.type===-7)hitCrate(tg.r,tg.c);
+    else if(tl.type===-6)continue;
     else if(tl.locked>0)hitLock(tg.r,tg.c,true);
     else await explodeCells([{r:tg.r,c:tg.c}],1);
     await settleBoard(tok);}
@@ -4635,11 +4708,14 @@ function drawTile(tl,now,hintSet){
   else if(tl.type===-3)img=CHOCO_SPR;
   else if(tl.type===-4)img=CHEST_SPR;
   else if(tl.type===-5)img=BOSS_SPR;
+  else if(tl.type===-6)img=ACORN_SPR;
+  else if(tl.type===-7)img=CRATE_SPR;
   else img=tl.special==='rainbow'?RBS:
     tl.special==='lineH'?SPR[tl.type].h:
     tl.special==='lineV'?SPR[tl.type].v:
     tl.special==='bomb'?SPR[tl.type].b:SPR[tl.type].n;
   ctx.drawImage(img,-hs,-hs,hw,hw);
+  if(tl.type===-7)ctx.drawImage(SPR[tl.want].n,-hs*.68,-hs*.68,hw*.68,hw*.68);
   if(tl.type!==-2&&tl.locked>0)ctx.drawImage(LOCK_SPR[Math.min(1,tl.locked-1)],-hs,-hs,hw,hw);
   if(tl.bonus)ctx.drawImage(BON_SPR,-hs,-hs,hw,hw);
   if(tl.flash>0){
@@ -4664,6 +4740,12 @@ function renderBoard(dt,now){
   if(jelly.length){
     for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)
       if(jelly[r]&&jelly[r][c]>0)drawJellyCell(r,c,now);}
+  if(curLevel&&curLevel.mode==='drop'){ // çıkış: en alt sıranın tabanı
+    const y=oy+ROWS*S,g=ctx.createLinearGradient(0,y-S*.5,0,y);
+    g.addColorStop(0,'rgba(124,232,130,0)');g.addColorStop(1,'rgba(124,232,130,.85)');
+    ctx.fillStyle=g;ctx.fillRect(ox,y-S*.5,COLS*S,S*.5);
+    ctx.fillStyle='#fff';
+    for(let c=0;c<COLS;c++){const x=cellPx(c);ctx.beginPath();ctx.moveTo(x-S*.1,y-S*.1);ctx.lineTo(x+S*.1,y-S*.1);ctx.lineTo(x,y-S*.02);ctx.closePath();ctx.fill();}}
   if(hammerMode&&hammerHover){
     ctx.save();
     ctx.strokeStyle='#fff';ctx.lineWidth=3.5;
@@ -6711,6 +6793,7 @@ function condText(){
   if(curLevel.mode==='timeatk')return '[[bolt]] '+t('tatkSub');
   if(curLevel.mode==='boss')return '[[crown]] '+t('condBoss');
   if(curLevel.mode==='jelly')return t('condJelly')+' ('+jellyLeft+')';
+  if(curLevel.mode==='drop')return t('condDrop')+' ('+curLevel.collect[0].need+')';
   if(curLevel.mode==='collect1'||curLevel.mode==='collect2')
     return curLevel.collect.map(cl=>fruitName(cl.type)+' ×'+cl.need).join(' · ');
   if(curLevel.mode==='time')return fmt(curLevel.target)+' '+t('condTime')+' ('+Math.ceil(curLevel.time)+'s)';
